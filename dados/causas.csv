@@ -1,0 +1,11 @@
+﻿id;codigo;descricao;categoria;planejada;exigeObservacao;abreChamadoAutomatico;ativa
+1;C01;Quebra de ferramenta;FalhaEquipamento;0;0;1;1
+2;C02;Falha elétrica;FalhaEquipamento;0;1;1;1
+3;C03;Falta de matéria-prima;FaltaMaterial;0;0;0;1
+4;C04;Setup / troca de produto;TrocaDeProduto;1;0;0;1
+5;C05;"Ajuste de qualidade; medição fora da tolerância";QualidadeDeProcesso;0;1;0;1
+6;C06;Falta de operador;FaltaDeOperador;0;0;0;1
+7;C07;Reunião / ginástica laboral;Organizacional;1;0;0;1
+8;C08;Queda de energia da concessionária;Externa;0;0;0;1
+9;C09;Microparada - ajuste rápido;QualidadeDeProcesso;0;0;0;1
+10;C10;Lubrificação (descontinuada);FalhaEquipamento;0;0;0;0

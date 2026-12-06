@@ -1,0 +1,75 @@
+@page
+@model ParadasModel
+@{ ViewData["Title"] = "Paradas"; }
+<h1>Paradas</h1>
+<p class="sub">UC04 apontar causa (operador ou líder) · UC05 reclassificar (líder; versão anterior preservada, RN03) · UC06 notificar paradas prolongadas.
+Microparadas são agrupadas e classificadas em bloco (RN02).</p>
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <label>Máquina
+            <select name="maquinaId">
+                <option value="">todas</option>
+                @foreach (var m in Model.Maquinas) { <option value="@m.Id" selected="@(Model.MaquinaId == m.Id)">@m.Codigo - @m.Nome</option> }
+            </select>
+        </label>
+        <button>Filtrar</button>
+    </form>
+    <form method="post" asp-page-handler="Notificar" class="linha" style="margin-top:8px">
+        <button class="sec">Verificar paradas prolongadas e notificar (UC06)</button>
+    </form>
+</div>
+
+<h2>Aguardando apontamento (@Model.Pendentes.Count)</h2>
+<table>
+    <tr><th>Id</th><th>Máquina</th><th>Início</th><th>Duração</th><th>Tipo</th><th>Apontar causa</th></tr>
+    @foreach (var p in Model.Pendentes)
+    {
+        <tr>
+            <td>@p.Id</td><td>@Model.NomeMaquina(p.MaquinaId)</td><td>@Fmt.Hora(p.Inicio)</td><td>@Fmt.Duracao(p.Duracao)</td>
+            <td>@(p.Microparada ? $"Microparada (grupo {p.AgrupadorMicroparada})" : "Parada não planejada")</td>
+            <td>
+                <form method="post" asp-page-handler="Classificar" asp-route-id="@p.Id" asp-route-maquinaId="@Model.MaquinaId" class="linha">
+                    <select name="causaId">@foreach (var c in Model.Causas) { <option value="@c.Id">@c.Codigo - @c.Descricao@(c.ExigeObservacao ? " *" : "")</option> }</select>
+                    <input name="observacao" placeholder="observação (* obrigatória)" />
+                    <button>Apontar</button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (Model.Pendentes.Count == 0) { <tr><td colspan="6" class="mudo">Nenhuma parada pendente.</td></tr> }
+</table>
+
+<h2>Paradas já apontadas (30 mais recentes)</h2>
+<table>
+    <tr><th>Id</th><th>Máquina</th><th>Início</th><th>Duração</th><th>Causa vigente</th><th>Reclassificar (líder)</th></tr>
+    @foreach (var p in Model.Recentes)
+    {
+        var a = Model.Vigente(p.Id)!;
+        <tr>
+            <td>@p.Id</td><td>@Model.NomeMaquina(p.MaquinaId)</td><td>@Fmt.Hora(p.Inicio)</td><td>@Fmt.Duracao(p.Duracao)</td>
+            <td>@Model.Causa(a.CausaParadaId) <span class="tag">v@(a.Versao)</span> <span class="mudo">@a.Observacao</span>
+                <a href="?maquinaId=@Model.MaquinaId&historico=@p.Id">histórico</a></td>
+            <td>
+                <form method="post" asp-page-handler="Reclassificar" asp-route-id="@p.Id" asp-route-maquinaId="@Model.MaquinaId" class="linha">
+                    <select name="causaId">@foreach (var c in Model.Causas) { <option value="@c.Id" selected="@(c.Id == a.CausaParadaId)">@c.Codigo - @c.Descricao</option> }</select>
+                    <input name="observacao" placeholder="observação" />
+                    <button class="sec">Reclassificar</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
+
+@if (Model.Historico is not null)
+{
+    <h2>Histórico de apontamentos da parada @Model.Historico (RN03)</h2>
+    <table>
+        <tr><th>Versão</th><th>Causa</th><th>Usuário</th><th>Instante</th><th>Observação</th><th>Vigente</th></tr>
+        @foreach (var a in Model.HistoricoApontamento)
+        {
+            <tr><td>@a.Versao</td><td>@Model.Causa(a.CausaParadaId)</td><td>@Model.NomeUsuario(a.UsuarioId)</td><td>@Fmt.Hora(a.Instante)</td><td>@a.Observacao</td>
+                <td>@(a.Vigente ? "sim" : "não")</td></tr>
+        }
+    </table>
+}

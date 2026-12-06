@@ -1,0 +1,51 @@
+@page
+@model AnaliseModel
+@{ ViewData["Title"] = "Análise"; }
+<h1>Análise de perdas e comparação (UC13, UC14)</h1>
+<p class="sub">Ranking das causas de parada não planejada pelo tempo perdido (Pareto) e comparação de eficiência por máquina, linha, turno ou produto.
+Nenhuma visão é agrupada por operador (RN10).</p>
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <label>De <input type="datetime-local" name="inicio" value="@Fmt.Iso(Model.Inicio!.Value)" /></label>
+        <label>Até <input type="datetime-local" name="fim" value="@Fmt.Iso(Model.Fim!.Value)" /></label>
+        <label>Linha (ranking) <select name="linhaId"><option value="">todas</option>@foreach (var l in Model.Linhas) { <option value="@l.Id" selected="@(Model.LinhaId == l.Id)">@l.Codigo</option> }</select></label>
+        <label>Comparar por <select name="criterio">@foreach (var c in Enum.GetValues<CriterioComparacao>()) { <option selected="@(Model.Criterio == c)">@c</option> }</select></label>
+        <button>Analisar</button>
+    </form>
+</div>
+
+<h2>Perdas por causa (UC13)</h2>
+<table>
+    <tr><th>Causa</th><th>Categoria</th><th class="n">Ocorrências</th><th class="n">Tempo perdido</th><th style="width:35%">% do total</th></tr>
+    @foreach (var p in Model.Ranking)
+    {
+        <tr><td>@p.Causa</td><td>@p.Categoria</td><td class="n">@p.Ocorrencias</td><td class="n">@Fmt.Duracao(p.TempoPerdido)</td>
+            <td><div class="barra"><span style="width:@(p.Percentual.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span></div> @Fmt.Num(p.Percentual)%</td></tr>
+    }
+    @if (Model.Ranking.Count == 0) { <tr><td colspan="5" class="mudo">Sem paradas não planejadas no intervalo.</td></tr> }
+</table>
+
+<h2>Comparativo por @Model.Criterio (UC14)</h2>
+@if (Model.Erro is not null) { <div class="aviso erro">@Model.Erro</div> }
+@if (Model.Comparativo is { } c)
+{
+    <table>
+        <tr><th>Grupo</th><th class="n">Programado</th><th class="n">Produzindo</th><th class="n">Produzida</th><th class="n">Aprovada</th>
+            <th class="n">Disp.</th><th class="n">Desemp.</th><th class="n">Qual.</th><th class="n">OEE</th></tr>
+        @foreach (var i in c.Itens)
+        {
+            <tr><td>@i.Grupo</td><td class="n">@Fmt.Duracao(i.TempoProgramado)</td><td class="n">@Fmt.Duracao(i.TempoProduzindo)</td>
+                <td class="n">@i.Produzida</td><td class="n">@i.Aprovada</td><td class="n">@Fmt.Pct(i.Disponibilidade)</td>
+                <td class="n">@Fmt.Pct(i.Desempenho)</td><td class="n">@Fmt.Pct(i.Qualidade)</td><td class="n"><b>@Fmt.Pct(i.EficienciaGlobal)</b></td></tr>
+        }
+        @if (c.Itens.Count == 0) { <tr><td colspan="9" class="mudo">Sem calendário de turnos no intervalo.</td></tr> }
+    </table>
+}
+
+<h2>Divergências de contagem por causa (UC13 / RF19)</h2>
+<table>
+    <tr><th>Causa</th><th class="n">Conciliações</th><th class="n">Diferença total (pç)</th></tr>
+    @foreach (var d in Model.Divergencias) { <tr><td>@d.Causa</td><td class="n">@d.Conciliacoes</td><td class="n">@d.DiferencaTotal</td></tr> }
+    @if (Model.Divergencias.Count == 0) { <tr><td colspan="3" class="mudo">Nenhuma divergência.</td></tr> }
+</table>

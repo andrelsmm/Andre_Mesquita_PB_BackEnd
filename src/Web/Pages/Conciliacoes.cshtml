@@ -1,0 +1,43 @@
+@page
+@model ConciliacoesModel
+@{ ViewData["Title"] = "Conciliação"; }
+<h1>Conciliação de contagens (UC11)</h1>
+<p class="sub">Compara a quantidade da coleta automática com a contagem conferida. Fora da tolerância (padrão 2%) a conciliação fica divergente
+até o líder ou o PCP registrar a causa; a contagem conferida prevalece na qualidade (UC12).</p>
+
+<div class="cartao">
+    <b>Receber contagem conferida</b>
+    <form method="post" asp-page-handler="Conciliar" class="linha">
+        <label>Ordem <select name="ordemId">@foreach (var o in Model.Ordens.Where(o => o.Abertura is not null)) { <option value="@o.Id">@o.Numero</option> }</select></label>
+        <label>Início <input type="datetime-local" name="inicio" required /></label>
+        <label>Fim <input type="datetime-local" name="fim" required /></label>
+        <label>Aprovada <input type="number" name="aprovada" min="0" value="0" style="width:90px" /></label>
+        <label>Refugada <input type="number" name="refugada" min="0" value="0" style="width:90px" /></label>
+        <label>Retrabalhada <input type="number" name="retrabalhada" min="0" value="0" style="width:90px" /></label>
+        <label>Tolerância % <input type="number" step="0.1" name="tolerancia" placeholder="2" style="width:80px" /></label>
+        <button>Conciliar</button>
+    </form>
+</div>
+
+<table>
+    <tr><th>Id</th><th>Ordem</th><th>Período</th><th class="n">Automática</th><th class="n">Conferida</th><th class="n">Diferença</th><th>Situação</th><th>Causa / tratar</th></tr>
+    @foreach (var c in Model.Todas)
+    {
+        var k = Model.Contagem(c.ContagemConferidaId);
+        <tr>
+            <td>@c.Id</td><td>@Model.NumeroOrdem(k?.OrdemProducaoId)</td><td>@Fmt.Data(k?.PeriodoInicio) – @Fmt.Data(k?.PeriodoFim)</td>
+            <td class="n">@c.QuantidadeAutomatica</td><td class="n">@c.QuantidadeConferida</td>
+            <td class="n">@c.DiferencaAbsoluta (@Fmt.Pct(c.DiferencaRelativa))</td>
+            <td><span class="tag @(c.Situacao == SituacaoConciliacao.Divergente ? "vermelha" : "verde")">@c.Situacao</span></td>
+            <td>
+                @if (c.Situacao == SituacaoConciliacao.Divergente)
+                {
+                    <form method="post" asp-page-handler="Tratar" asp-route-id="@c.Id" class="linha">
+                        <input name="causa" placeholder="causa da divergência" required /><button>Tratar</button>
+                    </form>
+                }
+                else { @c.CausaDivergencia <span class="mudo">@Model.NomeUsuario(c.TratadaPorUsuarioId)</span> }
+            </td>
+        </tr>
+    }
+</table>

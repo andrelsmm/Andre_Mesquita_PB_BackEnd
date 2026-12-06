@@ -1,0 +1,50 @@
+@inject IContextoDados Ctx
+@{
+    var atual = PaginaBase.UsuarioDe(Context);
+    var caminho = Context.Request.Path + Context.Request.QueryString;
+    string Ativo(string p) => Context.Request.Path.StartsWithSegments(p) ? "ativo" : "";
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | IntelliLine</title>
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topo">
+    <a class="marca" href="/" title="IntelliLine: IoT &amp; Production Control"><img src="~/img/logo-barra.png" alt="IntelliLine" /></a>
+    <nav>
+        <a class="@(Context.Request.Path == "/" ? "ativo" : "")" href="/">Painel</a>
+        <a class="@Ativo("/Paradas")" href="/Paradas">Paradas</a>
+        <a class="@Ativo("/Ordens")" href="/Ordens">Ordens</a>
+        <a class="@Ativo("/Conciliacoes")" href="/Conciliacoes">Conciliação</a>
+        <a class="@Ativo("/Correcoes")" href="/Correcoes">Correções</a>
+        <a class="@Ativo("/Manutencao")" href="/Manutencao">Manutenção</a>
+        <a class="@Ativo("/Indicadores")" href="/Indicadores">Indicadores</a>
+        <a class="@Ativo("/Analise")" href="/Analise">Análise</a>
+        <a class="@Ativo("/Relatorios")" href="/Relatorios">Relatórios</a>
+        <a class="@Ativo("/Cadastros")" href="/Cadastros">Cadastros</a>
+        <a class="@Ativo("/Eventos")" href="/Eventos">Coleta</a>
+        <a class="@Ativo("/Importar")" href="/Importar">Importar CSV</a>
+    </nav>
+    <label class="usuario">Usuário:
+        <select onchange="location='/Usuario?id='+this.value+'&volta='+encodeURIComponent('@caminho')">
+            <option value="0">selecione</option>
+            @foreach (var u in Ctx.Usuarios.Where(u => u.Ativo).OrderBy(u => u.Perfil))
+            {
+                <option value="@u.Id" selected="@(atual?.Id == u.Id)">@u.Nome (@u.Perfil)</option>
+            }
+        </select>
+    </label>
+</header>
+<main>
+    @if (TempData["ok"] is string ok) { <div class="aviso ok">@ok</div> }
+    @if (TempData["erro"] is string erro) { <div class="aviso erro">@erro</div> }
+    @RenderBody()
+</main>
+<footer>IntelliLine · IoT &amp; Production Control · Projeto de Bloco: Desenvolvimento Back-End</footer>
+</body>
+</html>

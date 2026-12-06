@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build",
+			"type": "shell",
+			"command": "dotnet",
+			"args": ["build", "${workspaceFolder}/IntelliLine.sln"],
+			"group": { "kind": "build", "isDefault": true },
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "testes",
+			"type": "shell",
+			"command": "dotnet",
+			"args": ["run", "--project", "${workspaceFolder}/testes/Testes"],
+			"group": "test"
+		}
+	]
+}

@@ -1,0 +1,5 @@
+﻿id;codigo;nome;linhaId;posicaoNaLinha;ativa
+10;PRE-01;"Prensa; hidráulica";2;4;1
+11;LIX-01;Lixadeira;um;1;1
+12;SOL-01;Solda;2;2;talvez
+13;"PIN-01;Pintura;2;5;1

@@ -1,0 +1,36 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Painel"; }
+<meta http-equiv="refresh" content="30" />
+<h1>Painel de produção (UC02)</h1>
+<p class="sub">Estado atual de cada máquina ativa, ordem em execução e ritmo. Atualiza a cada 30 s. Em destaque o que exige atenção (RF03).</p>
+
+<div class="kpis">
+    <a class="kpi" href="/Paradas"><b>@Model.ParadasPendentes</b>paradas sem apontamento</a>
+    <a class="kpi" href="/Manutencao"><b>@Model.ChamadosAbertos</b>chamados abertos</a>
+    <a class="kpi" href="/Correcoes"><b>@Model.CorrecoesPendentes</b>correções aguardando PCP</a>
+    <a class="kpi" href="/Conciliacoes"><b>@Model.Divergencias</b>conciliações divergentes</a>
+</div>
+
+@foreach (var linha in Model.Linhas.Where(l => l.Ativa))
+{
+    <h2>@linha.Codigo - @linha.Nome</h2>
+    <div class="grade">
+        @foreach (var m in Model.Painel.Where(p => p.LinhaId == linha.Id))
+        {
+            <div class="maq @m.Estado @(m.ExigeAtencao ? "atencao" : "")">
+                <h3>@m.Codigo - @m.Nome</h3>
+                <div class="estado">@(m.Estado?.ToString() ?? "Sem dados") <span class="mudo">desde @Fmt.Hora(m.Desde)</span></div>
+                @if (m.OrdemNumero is not null)
+                {
+                    <div>Ordem <b>@m.OrdemNumero</b>: @m.QuantidadeOrdem / @m.QuantidadePrevista pç</div>
+                    <div class="barra"><span style="width:@(m.QuantidadePrevista == 0 ? 0 : Math.Min(100, 100 * m.QuantidadeOrdem / m.QuantidadePrevista))%"></span></div>
+                    <div class="mudo">Ritmo: @Fmt.Num(m.RitmoAtualPecasHora) pç/h (esperado @Fmt.Num(m.RitmoEsperadoPecasHora))</div>
+                }
+                else { <div class="mudo">Nenhuma ordem em execução na linha</div> }
+                @if (m.ExigeAtencao) { <div class="alerta">⚠ @m.Motivo</div> }
+                <div><a href="/Eventos?maquinaId=@m.MaquinaId">linha do tempo</a> · <a href="/Manutencao?maquinaId=@m.MaquinaId#historico">histórico</a></div>
+            </div>
+        }
+    </div>
+}

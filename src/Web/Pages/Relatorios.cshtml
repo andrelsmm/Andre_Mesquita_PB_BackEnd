@@ -1,0 +1,25 @@
+@page
+@model RelatoriosModel
+@{ ViewData["Title"] = "Relatórios"; }
+<h1>Relatórios (UC17)</h1>
+<p class="sub">Exportação em CSV (separador ponto e vírgula, UTF-8 com BOM, vírgula decimal) - abre direto no Excel.
+Também disponível pela API: <code>GET /api/relatorios/{tipo}?inicio=...&amp;fim=...</code>.</p>
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <input type="hidden" name="handler" value="Exportar" />
+        <label>Relatório <select name="tipo">@foreach (var t in Enum.GetValues<TipoRelatorio>()) { <option>@t</option> }</select></label>
+        <label>De <input type="datetime-local" name="inicio" value="@Fmt.Iso(Model.Inicio)" /></label>
+        <label>Até <input type="datetime-local" name="fim" value="@Fmt.Iso(Model.Fim)" /></label>
+        <button>Exportar CSV</button>
+    </form>
+</div>
+
+<table>
+    <tr><th>Relatório</th><th>Conteúdo</th></tr>
+    <tr><td>Indicadores</td><td>Apurações (todas as versões) com disponibilidade, desempenho, qualidade, OEE e ressalvas.</td></tr>
+    <tr><td>Paradas</td><td>Paradas vigentes com duração, microparada, causa apontada e origem (automática/manual).</td></tr>
+    <tr><td>Producao</td><td>Ordens com prevista, produzida (coleta), refugo, retrabalho e envio ao ERP.</td></tr>
+    <tr><td>Manutencao</td><td>Chamados com tempo de atendimento, criticidade, intervenções e se a abertura foi automática.</td></tr>
+</table>
+<p>O histórico do equipamento (UC18) está em <a href="/Manutencao#historico">Manutenção</a>.</p>

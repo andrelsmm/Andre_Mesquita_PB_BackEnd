@@ -1,0 +1,50 @@
+@page
+@model CadastrosModel
+@{ ViewData["Title"] = "Cadastros"; }
+<h1>Cadastros e calendário (UC15, UC16)</h1>
+<p class="sub">Mantidos pelo PCP. Nada é apagado: desativar é uma alteração. Um novo tempo de ciclo encerra a vigência do anterior.
+Turnos que cruzam a meia-noite pertencem ao dia de início (RN07); dias da semana de 1 (segunda) a 7 (domingo).</p>
+
+<div class="cartao">
+    @foreach (var (chave, (_, titulo)) in TiposCadastro.Todos)
+    {
+        <a href="?tipo=@chave" class="tag @(chave == Model.Tipo ? "verde" : "")" style="margin:2px">@titulo</a>
+    }
+</div>
+
+<h2>@Model.Titulo</h2>
+<table>
+    <tr>@foreach (var p in Model.Campos) { <th>@p.Name</th> }<th></th></tr>
+    @foreach (var item in Model.Itens)
+    {
+        <tr>@foreach (var p in Model.Campos) { <td>@TiposCadastro.Texto(p.GetValue(item))</td> }
+            <td><a href="?tipo=@Model.Tipo&id=@item.Chave">editar</a></td></tr>
+    }
+</table>
+
+@if (Model.Edicao is { } e)
+{
+    <h2>@(e.Chave == 0 ? "Incluir" : $"Alterar registro {e.Chave}") <small>@if (e.Chave != 0) { <a href="?tipo=@Model.Tipo">(novo)</a> }</small></h2>
+    <div class="cartao">
+        <form method="post" asp-page-handler="Salvar" asp-route-tipo="@Model.Tipo" class="linha">
+            @foreach (var p in Model.Campos)
+            {
+                var v = p.GetValue(e);
+                var t = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+                <label>@p.Name
+                    @if (p.Name == "Id") { <input name="Id" value="@(e.Chave == 0 ? "" : e.Chave.ToString())" readonly style="width:60px" /> }
+                    else if (t == typeof(bool)) { <input type="checkbox" name="@p.Name" value="true" checked="@(v is true)" /><input type="hidden" name="@p.Name" value="false" /> }
+                    else if (t.IsEnum)
+                    {
+                        <select name="@p.Name">@if (t != p.PropertyType) { <option value=""></option> }
+                            @foreach (var n in Enum.GetNames(t)) { <option selected="@(v?.ToString() == n)">@n</option> }</select>
+                    }
+                    else if (t == typeof(DateTime)) { <input type="datetime-local" name="@p.Name" value="@TiposCadastro.Texto(v)" /> }
+                    else if (t == typeof(TimeSpan)) { <input type="time" name="@p.Name" value="@TiposCadastro.Texto(v)" /> }
+                    else { <input name="@p.Name" value="@TiposCadastro.Texto(v)" style="width:@(t == typeof(string) ? 160 : 90)px" /> }
+                </label>
+            }
+            <button>Salvar</button>
+        </form>
+    </div>
+}

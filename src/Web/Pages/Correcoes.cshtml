@@ -1,0 +1,78 @@
+@page
+@model CorrecoesModel
+@{ ViewData["Title"] = "Correções"; }
+<h1>Correções retroativas (UC09)</h1>
+<p class="sub">Líder ou PCP corrige a ordem ou o turno de um período, ou lança manualmente um intervalo sem coleta.
+Toda correção gera nova versão do período (a anterior é preservada, RN03) e reapura os indicadores afetados (RF18).
+Período encerrado (mais de 7 dias) só muda com liberação do PCP (RN09).</p>
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <label>Máquina <select name="maquinaId">@foreach (var m in Model.Maquinas) { <option value="@m.Id" selected="@(Model.MaquinaId == m.Id)">@m.Codigo - @m.Nome</option> }</select></label>
+        <label>De <input type="datetime-local" name="inicio" value="@Fmt.Iso(Model.Inicio!.Value)" /></label>
+        <label>Até <input type="datetime-local" name="fim" value="@Fmt.Iso(Model.Fim!.Value)" /></label>
+        <button>Listar períodos</button>
+    </form>
+</div>
+
+@if (Model.MaquinaId is not null)
+{
+    <table>
+        <tr><th>Id</th><th>Estado</th><th>Início</th><th>Fim</th><th>Versão</th><th>Origem</th><th>Ordem</th><th>Turno</th><th>Corrigir ordem</th><th>Corrigir turno</th></tr>
+        @foreach (var p in Model.Periodos)
+        {
+            var encerrado = p.Fim is DateTime f && f < Model.Agora.Date.AddDays(-7);
+            <tr>
+                <td>@p.Id @if (encerrado) { <span class="tag amarela" title="período encerrado: exige PCP">encerrado</span> }</td>
+                <td>@p.Estado</td><td>@Fmt.Hora(p.Inicio)</td><td>@Fmt.Hora(p.Fim)</td><td>v@(p.Versao)</td><td>@p.Origem</td>
+                <td>@Model.NumeroOrdem(p.OrdemProducaoId)</td><td>@Model.NomeTurno(p.TurnoId)</td>
+                <td>
+                    <form method="post" asp-page-handler="Ordem" asp-all-route-data="@(new Dictionary<string, string?> { ["periodoId"] = p.Id.ToString(), ["maquinaId"] = Model.MaquinaId.ToString(), ["inicio"] = Model.Inicio?.ToString("s"), ["fim"] = Model.Fim?.ToString("s") })" class="linha">
+                        <select name="ordemId"><option value="">(nenhuma)</option>@foreach (var o in Model.Ordens) { <option value="@o.Id" selected="@(p.OrdemProducaoId == o.Id)">@o.Numero</option> }</select>
+                        <input name="justificativa" placeholder="justificativa" required style="width:120px" /><button>OK</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="Turno" asp-all-route-data="@(new Dictionary<string, string?> { ["periodoId"] = p.Id.ToString(), ["maquinaId"] = Model.MaquinaId.ToString(), ["inicio"] = Model.Inicio?.ToString("s"), ["fim"] = Model.Fim?.ToString("s") })" class="linha">
+                        <select name="turnoId"><option value="">(nenhum)</option>@foreach (var t in Model.Turnos) { <option value="@t.Id" selected="@(p.TurnoId == t.Id)">@t.Codigo</option> }</select>
+                        <input name="justificativa" placeholder="justificativa" required style="width:120px" /><button>OK</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+}
+
+<h2>Lançamento manual de intervalo sem coleta (UC09 A3)</h2>
+<div class="cartao">
+    <form method="post" asp-page-handler="Lancar" asp-route-maquinaId="@Model.MaquinaId" class="linha">
+        <label>Máquina <select name="maquina">@foreach (var m in Model.Maquinas) { <option value="@m.Id" selected="@(Model.MaquinaId == m.Id)">@m.Codigo</option> }</select></label>
+        <label>De <input type="datetime-local" name="de" required /></label>
+        <label>Até <input type="datetime-local" name="ate" required /></label>
+        <label>Estado <select name="estado">@foreach (var e in Enum.GetValues<EstadoMaquina>()) { <option>@e</option> }</select></label>
+        <label>Justificativa <input name="justificativa" required /></label>
+        <button>Lançar</button>
+    </form>
+</div>
+
+<h2>Aguardando liberação do PCP (RN09)</h2>
+<table>
+    <tr><th>Id</th><th>Instante</th><th>Usuário</th><th>Campo</th><th>De → Para</th><th>Justificativa</th><th></th></tr>
+    @foreach (var c in Model.Pendentes)
+    {
+        <tr><td>@c.Id</td><td>@Fmt.Hora(c.Instante)</td><td>@Model.NomeUsuario(c.UsuarioId)</td><td>@c.CampoAlterado</td>
+            <td>@c.ValorAnterior → @c.ValorNovo</td><td>@c.Justificativa</td>
+            <td><form method="post" asp-page-handler="Liberar" asp-route-id="@c.Id" asp-route-maquinaId="@Model.MaquinaId"><button>Liberar (PCP)</button></form></td></tr>
+    }
+    @if (Model.Pendentes.Count == 0) { <tr><td colspan="7" class="mudo">Nenhuma correção pendente.</td></tr> }
+</table>
+
+<h2>Correções aplicadas (últimas 15)</h2>
+<table>
+    <tr><th>Id</th><th>Instante</th><th>Usuário</th><th>Campo</th><th>De → Para</th><th>Período resultante</th><th>Liberada por</th><th>Justificativa</th></tr>
+    @foreach (var c in Model.Aplicadas)
+    {
+        <tr><td>@c.Id</td><td>@Fmt.Hora(c.Instante)</td><td>@Model.NomeUsuario(c.UsuarioId)</td><td>@c.CampoAlterado</td>
+            <td>@c.ValorAnterior → @c.ValorNovo</td><td>@c.PeriodoResultanteId</td><td>@Model.NomeUsuario(c.LiberadaPorUsuarioId)</td><td>@c.Justificativa</td></tr>
+    }
+</table>

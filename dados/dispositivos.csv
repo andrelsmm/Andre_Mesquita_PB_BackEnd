@@ -1,0 +1,4 @@
+﻿id;maquinaId;numeroSerie;ultimaSequenciaAceita;instanteUltimoEvento;toleranciaSilencioMinutos
+1;1;CLP-TOR01-7781;31;2026-12-04 22:00:00;10
+2;2;CLP-FRE01-7782;14;2026-12-04 14:00:00;10
+3;4;CLP-MON01-7790;21;2026-12-04 14:00:00;10

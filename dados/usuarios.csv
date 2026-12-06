@@ -1,0 +1,6 @@
+﻿id;matricula;nome;perfil;ativo
+1;OP001;Ana (Operadora);Operador;1
+2;LP001;Bruno (Líder);LiderProducao;1
+3;PCP01;Carla (PCP);Pcp;1
+4;MAN01;Diego (Manutenção);Manutencao;1
+5;GER01;Elisa (Gerência);Gerencia;1

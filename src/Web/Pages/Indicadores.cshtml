@@ -1,0 +1,52 @@
+@page
+@model IndicadoresModel
+@{ ViewData["Title"] = "Indicadores"; }
+<h1>Indicadores de eficiência (UC12)</h1>
+<p class="sub">Disponibilidade = tempo produzindo ÷ tempo programado (turnos − paradas programadas − paradas planejadas) ·
+Desempenho = produzida ÷ esperada pelo tempo de ciclo · Qualidade = aprovada ÷ produzida (contagem conferida prevalece) ·
+Eficiência global = D × P × Q. Cada apuração é uma nova versão; nada é sobrescrito (RN08).</p>
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <label>Máquina <select name="maquinaId">@foreach (var m in Model.Maquinas) { <option value="@m.Id" selected="@(Model.MaquinaId == m.Id)">@m.Codigo - @m.Nome</option> }</select></label>
+        <label>De <input type="datetime-local" name="inicio" value="@Fmt.Iso(Model.Inicio!.Value)" /></label>
+        <label>Até <input type="datetime-local" name="fim" value="@Fmt.Iso(Model.Fim!.Value)" /></label>
+        <label>Turno <select name="turnoId"><option value="">todos</option>@foreach (var t in Model.Turnos) { <option value="@t.Id" selected="@(Model.TurnoId == t.Id)">@t.Codigo (linha @t.LinhaId)</option> }</select></label>
+        <label>Ordem <select name="ordemId"><option value="">todas</option>@foreach (var o in Model.Ordens) { <option value="@o.Id" selected="@(Model.OrdemId == o.Id)">@o.Numero</option> }</select></label>
+        <button class="sec">Ver histórico</button>
+        <button formmethod="post" formaction="?handler=Apurar&maquinaId=@Model.MaquinaId">Apurar</button>
+    </form>
+    <p class="mudo">Dica: escolha a máquina e o intervalo, clique em <b>Ver histórico</b> e depois em <b>Apurar</b>.</p>
+</div>
+
+@{
+    void Tabela(IReadOnlyList<ApuracaoIndicador> lista)
+    {
+        <table>
+            <tr><th>Id</th><th>Máquina</th><th>Intervalo</th><th>Turno</th><th>Ordem</th><th>Versão</th><th class="n">Programado</th><th class="n">Produzindo</th>
+                <th class="n">Produzida</th><th class="n">Aprovada</th><th class="n">Esperada</th><th class="n">Disp.</th><th class="n">Desemp.</th><th class="n">Qual.</th><th class="n">OEE</th><th>Ressalva</th><th></th></tr>
+            @foreach (var a in lista)
+            {
+                <tr>
+                    <td>@a.Id</td><td>@Model.NomeMaquina(a.MaquinaId)</td><td>@Fmt.Hora(a.IntervaloInicio) – @Fmt.Hora(a.IntervaloFim)</td>
+                    <td>@Model.NomeTurno(a.TurnoId)</td><td>@Model.NumeroOrdem(a.OrdemProducaoId)</td>
+                    <td>v@(a.VersaoDados) @if (a.Provisoria) { <span class="tag amarela">provisória</span> }</td>
+                    <td class="n">@Fmt.Duracao(a.TempoProgramado)</td><td class="n">@Fmt.Duracao(a.TempoProduzindo)</td>
+                    <td class="n">@a.QuantidadeProduzida</td><td class="n">@a.QuantidadeAprovada</td><td class="n">@a.QuantidadeEsperada</td>
+                    <td class="n">@Fmt.Pct(a.Disponibilidade)</td><td class="n">@Fmt.Pct(a.Desempenho)</td><td class="n">@Fmt.Pct(a.Qualidade)</td>
+                    <td class="n"><b>@Fmt.Pct(a.EficienciaGlobal)</b></td><td class="mudo">@a.Ressalva</td>
+                    <td><!form method="post" action="/Indicadores?handler=Recalcular&amp;id=@a.Id&amp;maquinaId=@Model.MaquinaId"><button class="sec">Recalcular</button></!form></td>
+                </tr>
+            }
+            @if (lista.Count == 0) { <tr><td colspan="17" class="mudo">Nenhuma apuração.</td></tr> }
+        </table>
+    }
+}
+
+@if (Model.MaquinaId is not null)
+{
+    <h2>Histórico de apurações da máquina no intervalo</h2>
+    Tabela(Model.Historico);
+}
+<h2>Apurações mais recentes</h2>
+@{ Tabela(Model.Recentes); }

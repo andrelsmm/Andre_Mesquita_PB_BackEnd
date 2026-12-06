@@ -1,0 +1,3 @@
+﻿id;codigo;nome;limiteMicroparadaSegundos;limiteParadaProlongadaMinutos;ativa
+1;L1;Linha de Usinagem;120;15;1
+2;L2;Linha de Montagem;90;10;1

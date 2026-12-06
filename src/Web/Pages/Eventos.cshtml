@@ -1,0 +1,61 @@
+@page
+@model EventosModel
+@{ ViewData["Title"] = "Coleta"; }
+<h1>Coleta de eventos (UC01)</h1>
+<p class="sub">Os dispositivos enviam lotes por <code>POST /api/coleta/{dispositivoId}/eventos</code>. Sequência repetida é descartada (RN06),
+marca de tempo futura fica retida, e a linha do tempo contínua da máquina é derivada dos eventos (RN01, RN02).</p>
+
+<div class="cartao">
+    <b>Simular dispositivo</b> (envia um lote com a hora atual pelo mesmo serviço da API)
+    <form method="post" asp-page-handler="Simular" asp-route-maquinaId="@Model.MaquinaId" class="linha">
+        <label>Dispositivo <select name="dispositivoId">@foreach (var d in Model.Dispositivos) { <option value="@d.Id" selected="@(Model.MaquinaId == d.MaquinaId)">@d.NumeroSerie → @Model.NomeMaquina(d.MaquinaId)</option> }</select></label>
+        <label>Mudar estado para <select name="estado"><option value="">(manter)</option>@foreach (var e in Enum.GetValues<EstadoMaquina>()) { <option>@e</option> }</select></label>
+        <label>Peças produzidas <input type="number" name="pecas" min="0" value="0" style="width:90px" /></label>
+        <label>Há quantos minutos <input type="number" name="minutosAtras" min="0" value="0" style="width:80px" /></label>
+        <button>Enviar lote</button>
+    </form>
+</div>
+
+@if (Model.SemColeta.Count > 0)
+{
+    <div class="aviso erro">Dispositivos em silêncio (UC01 E2): @string.Join(", ", Model.SemColeta.Select(d => $"{d.NumeroSerie} (último evento {Fmt.Hora(d.InstanteUltimoEvento)})"))</div>
+}
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <label>Máquina <select name="maquinaId"><option value="">todas</option>@foreach (var m in Model.Maquinas) { <option value="@m.Id" selected="@(Model.MaquinaId == m.Id)">@m.Codigo - @m.Nome</option> }</select></label>
+        <button>Filtrar</button>
+    </form>
+</div>
+
+@if (Model.MaquinaId is not null)
+{
+    <h2>Linha do tempo - @Model.NomeMaquina(Model.MaquinaId.Value) (todas as versões)</h2>
+    <form method="post" asp-page-handler="Reconstruir" asp-route-maquinaId="@Model.MaquinaId"><button class="sec">Reconstruir a partir dos eventos</button></form>
+    <table>
+        <tr><th>Id</th><th>Estado</th><th>Início</th><th>Fim</th><th>Duração</th><th>Versão</th><th>Vigente</th><th>Origem</th><th>Turno</th><th>Ordem</th><th>Detalhe</th></tr>
+        @foreach (var p in Model.Periodos)
+        {
+            <tr style="@(p.Vigente ? "" : "color:#999;text-decoration:line-through")">
+                <td>@p.Id</td><td>@p.Estado</td><td>@Fmt.Hora(p.Inicio)</td><td>@Fmt.Hora(p.Fim)</td><td>@Fmt.Duracao(p.Duracao)</td><td>v@(p.Versao)</td>
+                <td>@(p.Vigente ? "sim" : $"→ {p.SubstituidoPorId}")</td><td>@p.Origem</td><td>@Model.NomeTurno(p.TurnoId)</td><td>@Model.NumeroOrdem(p.OrdemProducaoId)</td>
+                <td>@switch (p)
+                    {
+                        case PeriodoProducao pp: <text>@pp.QuantidadeProduzida pç (contador @pp.ContadorInicial→@pp.ContadorFinal)@(pp.HouveDescontinuidade ? " (descontinuidade)" : "")</text> break;
+                        case PeriodoParada pa: <text>@(pa.Microparada ? $"microparada (grupo {pa.AgrupadorMicroparada})" : pa.Planejada ? "planejada" : "não planejada")</text> break;
+                    }</td>
+            </tr>
+        }
+    </table>
+}
+
+<h2>Eventos recebidos (60 mais recentes)</h2>
+<table>
+    <tr><th>Id</th><th>Dispositivo</th><th class="n">Seq.</th><th>Origem</th><th>Recepção</th><th>Tipo</th><th>Estado / contador</th><th>Situação</th><th>Período</th></tr>
+    @foreach (var e in Model.Eventos)
+    {
+        <tr><td>@e.Id</td><td>@e.DispositivoId</td><td class="n">@e.Sequencia</td><td>@Fmt.Hora(e.InstanteOrigem)</td><td>@Fmt.Hora(e.InstanteRecepcao)</td>
+            <td>@e.Tipo</td><td>@(e.EstadoInformado?.ToString() ?? e.ContadorAcumulado?.ToString())</td>
+            <td><span class="tag @(e.Situacao == SituacaoEvento.Incorporado ? "verde" : "amarela")">@e.Situacao</span></td><td>@e.PeriodoMaquinaId</td></tr>
+    }
+</table>

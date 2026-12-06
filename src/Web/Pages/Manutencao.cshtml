@@ -1,0 +1,85 @@
+@page
+@model ManutencaoModel
+@{ ViewData["Title"] = "Manutenção"; }
+<h1>Manutenção</h1>
+<p class="sub">Chamados abertos automaticamente pela causa (UC04/UC06) ou manualmente pelo líder · UC07 atendimento pela manutenção
+(diagnóstico, ação, peças) e encerramento · notificações · UC18 histórico do equipamento.</p>
+
+<div class="cartao">
+    <b>Abrir chamado manualmente (líder)</b>
+    <form method="post" asp-page-handler="Abrir" class="linha">
+        <label>Máquina <select name="maquina">@foreach (var m in Model.Maquinas) { <option value="@m.Id">@m.Codigo - @m.Nome</option> }</select></label>
+        <label>Parada (id, opcional) <input name="paradaId" type="number" style="width:110px" /></label>
+        <label>Sintoma <input name="sintoma" required style="width:260px" /></label>
+        <label>Criticidade <select name="criticidade">@for (var i = 1; i <= 5; i++) { <option selected="@(i == 3)">@i</option> }</select></label>
+        <button>Abrir chamado</button>
+    </form>
+</div>
+
+<h2>Chamados <small><a href="?abertos=@(!Model.Abertos)">@(Model.Abertos ? "ver todos" : "só abertos")</a></small></h2>
+<table>
+    <tr><th>Número</th><th>Máquina</th><th>Abertura</th><th>Crit.</th><th>Sintoma</th><th>Situação</th><th>Tempo de atendimento</th><th>Intervenções</th></tr>
+    @foreach (var c in Model.Chamados)
+    {
+        <tr>
+            <td>@c.Numero @if (c.AberturaAutomatica) { <span class="tag">auto</span> }</td><td>@Model.NomeMaquina(c.MaquinaId)</td><td>@Fmt.Hora(c.Abertura)</td>
+            <td>@c.Criticidade</td><td>@c.Sintoma</td>
+            <td><span class="tag @(c.EmAberto ? "amarela" : "verde")">@c.Situacao</span></td>
+            <td>@(c.EmAberto ? "-" : Fmt.Duracao(c.TempoAtendimento))</td>
+            <td>
+                @foreach (var i in Model.Intervencoes(c.Id))
+                {
+                    <div>@Fmt.Hora(i.Inicio): <b>@i.Diagnostico</b> → @i.AcaoRealizada @(i.PecasSubstituidas is null ? "" : $"(peças: {i.PecasSubstituidas})") <span class="mudo">@Model.NomeUsuario(i.UsuarioId)</span></div>
+                }
+                @if (c.EmAberto)
+                {
+                    <details><summary>registrar atendimento / encerrar</summary>
+                        <form method="post" asp-page-handler="Atender" asp-route-id="@c.Id" class="linha">
+                            <input name="diagnostico" placeholder="diagnóstico" required />
+                            <input name="acao" placeholder="ação realizada" required />
+                            <input name="pecas" placeholder="peças (opcional)" />
+                            <button>Registrar</button>
+                        </form>
+                        <form method="post" asp-page-handler="Encerrar" asp-route-id="@c.Id" style="margin-top:6px"><button class="sec">Encerrar chamado</button></form>
+                    </details>
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+<h2>Notificações (20 mais recentes)</h2>
+<table>
+    <tr><th>Criada</th><th>Destinatário</th><th>Assunto</th><th>Mensagem</th><th>Situação</th><th>Tentativas</th><th>Retorno do serviço</th></tr>
+    @foreach (var n in Model.Notificacoes)
+    {
+        <tr><td>@Fmt.Hora(n.CriadaEm)</td><td>@n.Destinatario</td><td>@n.Assunto</td><td>@n.Mensagem</td>
+            <td><span class="tag @(n.Situacao == SituacaoNotificacao.Entregue ? "verde" : n.Situacao == SituacaoNotificacao.Falha ? "vermelha" : "amarela")">@n.Situacao</span></td>
+            <td>@n.Tentativas</td>
+            <td>@if (n.Situacao != SituacaoNotificacao.Entregue)
+                {
+                    <form method="post" asp-page-handler="Entregar" asp-route-id="@n.Id" asp-route-sucesso="true" style="display:inline"><button>Entregue</button></form>
+                    <form method="post" asp-page-handler="Entregar" asp-route-id="@n.Id" asp-route-sucesso="false" style="display:inline"><button class="sec">Falha</button></form>
+                }</td></tr>
+    }
+</table>
+
+<h2 id="historico">Histórico do equipamento (UC18)</h2>
+<div class="cartao">
+    <form method="get" class="linha" action="#historico">
+        <label>Máquina <select name="maquinaId">@foreach (var m in Model.Maquinas) { <option value="@m.Id" selected="@(Model.MaquinaId == m.Id)">@m.Codigo - @m.Nome</option> }</select></label>
+        <button>Ver histórico</button>
+    </form>
+</div>
+@if (Model.MaquinaId is not null)
+{
+    <table>
+        <tr><th>Instante</th><th>Tipo</th><th>Descrição</th><th>Duração</th><th>Desde a falha anterior</th></tr>
+        @foreach (var e in Model.Historico)
+        {
+            <tr><td>@Fmt.Hora(e.Instante)</td><td><span class="tag @(e.Tipo == "Falha" ? "vermelha" : "")">@e.Tipo</span></td><td>@e.Descricao</td>
+                <td>@Fmt.Duracao(e.Duracao)</td><td>@(e.IntervaloDesdeAnterior is null ? "" : Fmt.Duracao(e.IntervaloDesdeAnterior))</td></tr>
+        }
+        @if (Model.Historico.Count == 0) { <tr><td colspan="5" class="mudo">Sem registros.</td></tr> }
+    </table>
+}

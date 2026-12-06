@@ -1,0 +1,35 @@
+@page
+@model ImportarModel
+@using Repositories
+@{ ViewData["Title"] = "Importar CSV"; }
+<h1>Importar e validar CSV</h1>
+<p class="sub">Camada CSV do TP3: separador <code>;</code>, aspas RFC 4180, cabeçalho obrigatório, linhas inválidas rejeitadas com o motivo,
+sem derrubar a importação. Ordens válidas podem ser gravadas como importação do ERP.</p>
+
+<div class="cartao">
+    <form method="post" enctype="multipart/form-data" class="linha">
+        <label>Tipo <select name="Tipo">@foreach (var (k, v) in ImportadorCsv.Tipos) { <option value="@k" selected="@(Model.Tipo == k)">@v</option> }</select></label>
+        <label>Arquivo <input type="file" name="arquivo" accept=".csv" /></label>
+        <label><span><input type="checkbox" name="Gravar" value="true" /> gravar ordens aceitas (ERP)</span></label>
+        <button>Validar</button>
+    </form>
+    <p class="mudo">Exemplos com erros propositais em <code>dados/importacao/</code>.</p>
+</div>
+
+@if (Model.Falha is not null) { <div class="aviso erro">@Model.Falha</div> }
+@if (Model.Mensagem is not null) { <div class="aviso ok">@Model.Mensagem</div> }
+@if (Model.Resumo is { } r)
+{
+    <div class="kpis">
+        <div class="kpi"><b>@r.Aceitas / @r.Total</b>linhas aceitas</div>
+        <div class="kpi"><b>@Fmt.Num(r.Percentual)%</b>aproveitamento</div>
+        <div class="kpi"><b>@r.Rejeitadas.Count</b>rejeitadas</div>
+    </div>
+    @if (r.Rejeitadas.Count > 0)
+    {
+        <table>
+            <tr><th class="n">Linha</th><th>Motivo</th><th>Conteúdo</th></tr>
+            @foreach (var l in r.Rejeitadas) { <tr><td class="n">@l.Numero</td><td>@l.Motivo</td><td><code>@l.Conteudo</code></td></tr> }
+        </table>
+    }
+}

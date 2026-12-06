@@ -1,0 +1,14 @@
+@page
+@model UsuarioModel
+@functions {
+    public class UsuarioModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        /// <summary>Troca o usuário atual (perfil usado em RN10) e volta para a página de origem.</summary>
+        public Microsoft.AspNetCore.Mvc.IActionResult OnGet(int id, string? volta)
+        {
+            if (id > 0) Response.Cookies.Append(PaginaBase.CookieUsuario, id.ToString());
+            else Response.Cookies.Delete(PaginaBase.CookieUsuario);
+            return LocalRedirect(string.IsNullOrEmpty(volta) || !Url.IsLocalUrl(volta) ? "/" : volta);
+        }
+    }
+}

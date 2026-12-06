@@ -1,0 +1,6 @@
+﻿id;numero;produtoId;linhaId;quantidadePrevista;abertura;encerramento;situacao;enviadaAoErp
+0;OP-2026-0105;1;1;900;;;Liberada;0
+0;OP-2026-0204;3;2;350;;;Liberada;0
+0;OP-2026-0106;2;1;abc;;;Liberada;0
+0;OP-2026-0107;2;1;100;;;Pausada;0
+0;"OP-2026-0108";1;1;250;;;Liberada;0

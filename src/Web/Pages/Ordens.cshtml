@@ -1,0 +1,72 @@
+@page
+@model OrdensModel
+@{ ViewData["Title"] = "Ordens"; }
+<h1>Ordens de produção</h1>
+<p class="sub">UC08 abrir/encerrar (operador, líder ou PCP; abrir outra ordem na linha encerra a anterior) · cancelar (líder ou PCP) ·
+UC10 refugo e retrabalho (operador ou líder) · apontamento consolidado enviado ao ERP no encerramento.</p>
+
+<div class="cartao">
+    <form method="get" class="linha">
+        <label>Linha
+            <select name="linhaId"><option value="">todas</option>
+                @foreach (var l in Model.Linhas) { <option value="@l.Id" selected="@(Model.LinhaId == l.Id)">@l.Codigo - @l.Nome</option> }
+            </select>
+        </label>
+        <button>Filtrar</button>
+    </form>
+</div>
+
+<table>
+    <tr><th>Número</th><th>Produto</th><th>Linha</th><th class="n">Prevista</th><th class="n">Produzida</th><th>Situação</th><th>Abertura</th><th>Encerramento</th><th>Ações</th></tr>
+    @foreach (var o in Model.Lista)
+    {
+        <tr>
+            <td><a href="?linhaId=@Model.LinhaId&id=@o.Id">@o.Numero</a></td><td>@Model.Produto(o.ProdutoId)</td><td>@o.LinhaId</td>
+            <td class="n">@o.QuantidadePrevista</td><td class="n">@o.QuantidadeProduzida</td>
+            <td><span class="tag @(o.Situacao == SituacaoOrdem.EmExecucao ? "verde" : o.Situacao == SituacaoOrdem.Cancelada ? "vermelha" : "")">@o.Situacao</span>
+                @if (o.EnviadaAoErp) { <span class="tag">ERP</span> }</td>
+            <td>@Fmt.Data(o.Abertura)</td><td>@Fmt.Data(o.Encerramento)</td>
+            <td>
+                @if (o.Situacao == SituacaoOrdem.Liberada)
+                {
+                    <form method="post" asp-page-handler="Abrir" asp-route-id="@o.Id" asp-route-linhaId="@Model.LinhaId" style="display:inline"><button>Abrir</button></form>
+                }
+                @if (o.Situacao == SituacaoOrdem.EmExecucao)
+                {
+                    <form method="post" asp-page-handler="Encerrar" asp-route-id="@o.Id" asp-route-linhaId="@Model.LinhaId" style="display:inline"><button>Encerrar</button></form>
+                }
+                @if (o.Situacao is SituacaoOrdem.Liberada or SituacaoOrdem.EmExecucao)
+                {
+                    <form method="post" asp-page-handler="Cancelar" asp-route-id="@o.Id" asp-route-linhaId="@Model.LinhaId" style="display:inline"><button class="perigo">Cancelar</button></form>
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+@if (Model.Selecionada is { } s && Model.Consolidado is { } c)
+{
+    <h2>Ordem @s.Numero - apontamento consolidado</h2>
+    <div class="kpis">
+        <div class="kpi"><b>@c.QuantidadeProduzida</b>produzidas (coleta)</div>
+        <div class="kpi"><b>@c.Refugo</b>refugo</div>
+        <div class="kpi"><b>@c.Retrabalho</b>retrabalho</div>
+        <div class="kpi"><b>@Fmt.Duracao(c.TempoParada)</b>tempo de parada</div>
+    </div>
+    <div class="cartao">
+        <b>Registrar refugo ou retrabalho (UC10)</b>
+        <form method="post" asp-page-handler="Qualidade" asp-route-id="@s.Id" asp-route-linhaId="@Model.LinhaId" class="linha">
+            <label>Tipo <select name="tipo"><option>Refugo</option><option>Retrabalho</option></select></label>
+            <label>Quantidade <input name="quantidade" type="number" min="1" value="1" /></label>
+            <label>Motivo <input name="motivo" required /></label>
+            <button>Registrar</button>
+        </form>
+    </div>
+    <table>
+        <tr><th>Instante</th><th>Tipo</th><th class="n">Quantidade</th><th>Motivo</th><th>Usuário</th></tr>
+        @foreach (var r in Model.Registros)
+        {
+            <tr><td>@Fmt.Hora(r.Instante)</td><td>@r.Tipo</td><td class="n">@r.Quantidade</td><td>@r.Motivo</td><td>@Model.NomeUsuario(r.UsuarioId)</td></tr>
+        }
+    </table>
+}
