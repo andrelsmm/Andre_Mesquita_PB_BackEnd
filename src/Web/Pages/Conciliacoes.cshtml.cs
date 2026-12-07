@@ -4,7 +4,7 @@ using Models.Qualidade;
 
 namespace Web.Pages;
 
-/// <summary>UC11: Conciliar contagem automática com a conferida (RF16, RN04).</summary>
+/// <summary>UC11: Conciliar contagem automática com a conferida (RF14, RF19).</summary>
 public sealed class ConciliacoesModel(IContextoDados ctx, IServicoConciliacao conciliacao) : PaginaBase(ctx)
 {
     public IReadOnlyList<Conciliacao> Todas { get; private set; } = [];

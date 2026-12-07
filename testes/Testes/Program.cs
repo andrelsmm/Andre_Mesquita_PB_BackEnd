@@ -180,7 +180,7 @@ T("UC05/RN03: só o líder reclassifica e a versão anterior é preservada", () 
 });
 
 // ------------------------------------------------------------------ UC08 Ordens / UC11 Conciliação
-T("UC08 A1: abrir ordem encerra a que estava em execução na linha", () =>
+T("UC08: abrir ordem encerra a que estava em execução na linha", () =>
 {
     var c = new Cenario();
     c.Ordens.Abrir(1, Operador);

@@ -5,7 +5,7 @@ using Models.Resultados;
 
 namespace Web.Pages;
 
-/// <summary>UC13: Analisar perdas por causa (RF17, RF19); UC14: Comparar desempenho (RF20). Nada é agrupado por operador (RN10).</summary>
+/// <summary>UC13: Analisar causas de perda (RF16, RF19); UC14: Comparar desempenho (RF17). Nada é agrupado por operador (RN10).</summary>
 public sealed class AnaliseModel(IContextoDados ctx, IServicoAnalise analise, IRelogio relogio) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public DateTime? Inicio { get; set; }

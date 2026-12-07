@@ -276,9 +276,9 @@ Os corpos da API são records em `Models.Requisicoes` (por exemplo `EventoRequis
 |---|---|---|
 | RN01 | A linha do tempo é contínua: cada período termina onde o seguinte começa, e estados repetidos são fundidos. Parada planejada é definida pelo estado informado ou pela causa apontada | `ServicoColeta.DerivarPeriodos`, `ServicoBase.EhPlanejada` |
 | RN02 | Parada mais curta que o limite da linha é microparada. Microparadas a até 10 minutos umas das outras formam um grupo, que pode ser classificado de uma vez | `ServicoColeta.MarcarMicroparadas`, `ServicoParadas.Classificar` |
-| RN03 | Correções não apagam: geram nova versão do período ou do apontamento | `PeriodoMaquina.NovaVersao`, `Apontamento.Reclassificar` |
-| RN04 | Contagens são conciliadas com tolerância (2% por padrão). Divergência exige tratamento com causa | `Conciliacao.Comparar`, `Conciliacao.Tratar` |
-| RN05 | Período aberto é atualizado no lugar; período fechado que muda ganha nova versão | `ServicoColeta.AplicarVersionamento` |
+| RN03 | Registro imutável: correções não apagam. Período fechado e apontamento ganham nova versão, e toda correção guarda autor, instante e justificativa | `PeriodoMaquina.NovaVersao`, `Apontamento.Reclassificar`, `RepositorioCsv<T>` |
+| RN04 | Ausência de comando: o sistema só recebe eventos e nunca envia comando ao equipamento | `ColetaController` (apenas entrada) |
+| RN05 | Evento em atraso entra pela marca de origem e a linha do tempo é refeita. Período aberto é atualizado no lugar; período fechado que muda ganha nova versão | `ServicoColeta.ReconstruirLinhaDoTempo`, `AplicarVersionamento` |
 | RN06 | O par (dispositivo, sequência) é aceito uma única vez; reenvios são contados como duplicados | `ServicoColeta.ReceberLote` |
 | RN07 | Turno que cruza a meia-noite pertence ao dia em que começou | `Turno.DiaDoTurno` |
 | RN08 | Cada apuração é uma nova versão; a anterior fica no histórico. Correções reapuram as apurações afetadas | `ServicoIndicadores.Apurar`, `ReapurarAfetadas` |
@@ -296,6 +296,7 @@ Outras regras dos casos de uso:
   * Qualquer outra queda é reinício do equipamento: marca descontinuidade e não estima produção.
 * **Chamado automático (UC06):** causa de categoria FalhaEquipamento com `AbreChamadoAutomatico` abre um chamado (criticidade 3) e uma notificação para a manutenção. Se já houver chamado aberto para a máquina, ele é reaproveitado.
 * **Parada prolongada (UC03):** uma parada não planejada aberta há mais tempo que o limite da linha gera uma única notificação aos líderes.
+* **Conciliação (UC11):** a diferença relativa até a tolerância (2% por padrão, ou a informada no envio) concilia; acima dela, diverge. A divergência é tratada por Líder ou PCP, com a causa registrada.
 * **Ordens (UC08):**
   * Abrir uma ordem encerra automaticamente a que estava em execução na mesma linha e marca essa ordem como enviada ao ERP.
   * O encerramento consolida produção, refugo, retrabalho e tempo de parada.
@@ -310,8 +311,8 @@ Todos herdam de `ServicoBase`, que oferece `ExigirPerfil`, `Exigir` (404), `Vali
 
 | Serviço (arquivo) | Casos de uso | Operações | Perfis exigidos |
 |---|---|---|---|
-| `ServicoColeta` (Coleta.cs) | UC01, UC03 | `ReceberLote`, `DispositivosSemColeta`, `ReconstruirLinhaDoTempo` | Nenhum: quem chama é o dispositivo |
-| `ServicoParadas` (Paradas.cs) | UC04, UC05, UC06 | `ParadasPendentes`, `Classificar`, `Reclassificar`, `HistoricoDoApontamento`, `NotificarParadasProlongadas` | Classificar: Operador ou Líder. Reclassificar: Líder |
+| `ServicoColeta` (Coleta.cs) | UC01 | `ReceberLote`, `DispositivosSemColeta`, `ReconstruirLinhaDoTempo` | Nenhum: quem chama é o dispositivo |
+| `ServicoParadas` (Paradas.cs) | UC03, UC04, UC05, UC06 A2 | `ParadasPendentes`, `Classificar`, `Reclassificar`, `HistoricoDoApontamento`, `NotificarParadasProlongadas` | Classificar: Operador ou Líder. Reclassificar: Líder |
 | `ServicoOrdens` (Ordens.cs) | UC08 | `Listar`, `ImportarDoErp`, `Abrir`, `Encerrar`, `Cancelar`, `Consolidar` | Abrir e Encerrar: Operador, Líder ou PCP. Cancelar: Líder ou PCP |
 | `ServicoConciliacao` (Conciliacao.cs) | UC11 | `Conciliar`, `Tratar`, `Divergentes` | Tratar: Líder ou PCP |
 | `ServicoIndicadores` (Indicadores.cs) | UC12 | `Calcular`, `Apurar`, `Recalcular`, `Historico`, `ReapurarAfetadas` | Nenhum |
@@ -451,7 +452,7 @@ Toda ação usa Post/Redirect/Get: o handler executa o serviço, guarda a mensag
 | Tela | Rota | Casos de uso | Uso principal |
 |---|---|---|---|
 | Painel | `/` | UC02 | Cartão por máquina com estado, ordem, quantidade, ritmo e alerta; contadores de pendências (paradas sem apontamento, chamados abertos, correções aguardando PCP, divergências); atualiza a cada 30 s |
-| Paradas | `/Paradas` | UC04, UC05, UC06 | Paradas pendentes, classificação (microparadas em bloco), reclassificação, histórico de versões, notificar paradas prolongadas |
+| Paradas | `/Paradas` | UC03, UC04, UC05 | Paradas pendentes, classificação (microparadas em bloco), reclassificação, histórico de versões, notificar paradas prolongadas |
 | Ordens | `/Ordens` | UC08, UC10 | Lista por linha; abrir, encerrar, cancelar; consolidado; refugo e retrabalho |
 | Conciliação | `/Conciliacoes` | UC11 | Informar contagem conferida, ver resultado, tratar divergência |
 | Correções | `/Correcoes` | UC09 | Períodos de uma máquina com troca de ordem ou turno, lançamento manual, pendentes de liberação, correções aplicadas |
@@ -460,8 +461,9 @@ Toda ação usa Post/Redirect/Get: o handler executa o serviço, guarda a mensag
 | Análise | `/Analise` | UC13, UC14 | Pareto de perdas por causa, divergências por causa, comparativo por máquina, linha, turno ou produto |
 | Relatórios | `/Relatorios` | UC17 | Exportar indicadores, paradas, produção ou manutenção em CSV |
 | Cadastros | `/Cadastros` | UC15, UC16 | Formulário genérico para linhas, máquinas, dispositivos, produtos, tempos de ciclo, causas, usuários, turnos e paradas programadas |
-| Coleta | `/Eventos` | UC01, UC03 | Simulador de dispositivo, eventos recebidos, linha do tempo com todas as versões, reconstruir |
-| Importar CSV | `/Importar` | TP3, RF21 | Validação de arquivos e importação de ordens do ERP |
+| Coleta | `/Eventos` | UC01 | Simulador de dispositivo, eventos recebidos, linha do tempo com todas as versões, reconstruir |
+| Teste API | `/ApiTeste` | todos | Chamar qualquer endpoint da API pelo navegador: método, rota, corpo JSON e resposta com o código HTTP |
+| Importar CSV | `/Importar` | UC08 A5, UC16 | Validação de arquivos (camada CSV do TP3) e importação de ordens do ERP |
 
 ---
 

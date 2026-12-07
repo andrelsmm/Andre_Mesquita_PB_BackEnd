@@ -2,7 +2,7 @@
 @model ParadasModel
 @{ ViewData["Title"] = "Paradas"; }
 <h1>Paradas</h1>
-<p class="sub">UC04 apontar causa (operador ou líder) · UC05 reclassificar (líder; versão anterior preservada, RN03) · UC06 notificar paradas prolongadas.
+<p class="sub">UC04 apontar causa (operador ou líder) · UC05 reclassificar (líder; versão anterior preservada, RN03) · UC03 notificar paradas prolongadas.
 Microparadas são agrupadas e classificadas em bloco (RN02).</p>
 
 <div class="cartao">
@@ -16,7 +16,7 @@ Microparadas são agrupadas e classificadas em bloco (RN02).</p>
         <button>Filtrar</button>
     </form>
     <form method="post" asp-page-handler="Notificar" class="linha" style="margin-top:8px">
-        <button class="sec">Verificar paradas prolongadas e notificar (UC06)</button>
+        <button class="sec">Verificar paradas prolongadas e notificar (UC03)</button>
     </form>
 </div>
 

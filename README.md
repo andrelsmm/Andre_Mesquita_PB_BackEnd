@@ -43,5 +43,5 @@ docs/             documentação
 ## Documentação
 
 * [docs/Documentacao.md](docs/Documentacao.md): documentação completa do sistema (execução, arquitetura, modelo, regras, serviços, persistência, telas e API).
-* [docs/TP4_Projeto.md](docs/TP4_Projeto.md): revisão, diagrama de classes, diagramas de sequência, cabeçalhos de métodos e dicionário de dados.
-* [docs/TP5_Entrega.md](docs/TP5_Entrega.md): implementação de cada caso de uso, roteiro de demonstração, testes e limitações.
+* [docs/TP4_Projeto.md](docs/TP4_Projeto.md): mudanças de requisitos (MR01–MR16), os 7 casos de uso detalhados reescritos, diagramas de classes, dicionário de dados, diagramas de sequência e de comunicação, cabeçalhos de métodos e implementação.
+* [docs/TP5_Entrega.md](docs/TP5_Entrega.md): componentes restantes, rastreabilidade do requisito ao teste (RF01–RF23), arquitetura e persistência, roteiro de demonstração, testes e limitações.

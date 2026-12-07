@@ -1,0 +1,147 @@
+@page
+@model ApiTesteModel
+@{ ViewData["Title"] = "Teste API"; }
+
+<h1>Teste de API</h1>
+<p class="sub">Página para testar endpoints da API REST direto pelo navegador (mesma origem da aplicação).</p>
+
+<div class="cartao">
+    <form class="linha" id="form-api-teste">
+        <label>Método
+            <select id="metodo" style="width:120px">
+                <option>GET</option>
+                <option selected>POST</option>
+                <option>PUT</option>
+                <option>DELETE</option>
+            </select>
+        </label>
+
+        <label>URL
+            <input id="url" type="text" style="min-width:520px" value="/api/coleta/1/eventos" />
+        </label>
+
+        <button type="submit">Enviar</button>
+        <button class="sec" type="button" id="btn-exemplo-coleta">Exemplo de coleta</button>
+        <button class="sec" type="button" id="btn-limpar">Limpar</button>
+    </form>
+
+    <div style="margin-top:10px">
+        <label style="display:flex;flex-direction:column;font-size:12px;color:#4a5563">Corpo JSON (para POST/PUT)
+            <textarea id="corpo" rows="10" style="font-family:Consolas, 'Courier New', monospace">[
+  {
+    "sequencia": 1001,
+    "instanteOrigem": "2026-12-06T15:40:00Z",
+    "tipo": "MudancaEstado",
+    "estadoInformado": "Produzindo",
+    "contadorAcumulado": null
+  }
+]</textarea>
+        </label>
+    </div>
+</div>
+
+<div class="cartao">
+    <b>Atalhos úteis</b>
+    <div class="mudo" style="margin-top:6px">Dispositivos cadastrados:</div>
+    <div style="margin-top:6px">
+        @foreach (var d in Model.Dispositivos)
+        {
+            <span class="tag" style="margin:2px;cursor:pointer" onclick="usarDispositivo(@d.Id)">ID @d.Id - @d.NumeroSerie - @Model.NomeMaquina(d.MaquinaId)</span>
+        }
+    </div>
+</div>
+
+<div class="cartao">
+    <div><b>Status:</b> <span id="status" class="tag">Aguardando envio</span></div>
+    <div style="margin-top:10px"><b>Resposta:</b></div>
+    <pre id="resposta" style="margin-top:8px; background:#0f1724; color:#d5e0f0; border-radius:6px; padding:10px; white-space:pre-wrap; overflow:auto; max-height:430px">(sem resposta)</pre>
+</div>
+
+<script>
+    const form = document.getElementById("form-api-teste");
+    const metodo = document.getElementById("metodo");
+    const url = document.getElementById("url");
+    const corpo = document.getElementById("corpo");
+    const statusEl = document.getElementById("status");
+    const resposta = document.getElementById("resposta");
+
+    function setStatus(texto, classe) {
+        statusEl.textContent = texto;
+        statusEl.className = "tag " + (classe || "");
+    }
+
+    function usarDispositivo(id) {
+        url.value = `/api/coleta/${id}/eventos`;
+        metodo.value = "POST";
+    }
+
+    document.getElementById("btn-exemplo-coleta").addEventListener("click", () => {
+        metodo.value = "POST";
+        if (!/\/api\/coleta\/\d+\/eventos$/.test(url.value)) {
+            url.value = "/api/coleta/1/eventos";
+        }
+        corpo.value = JSON.stringify([
+            {
+                sequencia: Date.now(),
+                instanteOrigem: new Date().toISOString(),
+                tipo: "MudancaEstado",
+                estadoInformado: "Produzindo",
+                contadorAcumulado: null
+            }
+        ], null, 2);
+    });
+
+    document.getElementById("btn-limpar").addEventListener("click", () => {
+        resposta.textContent = "(sem resposta)";
+        setStatus("Aguardando envio", "");
+    });
+
+    form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const m = metodo.value;
+        const endpoint = url.value.trim();
+
+        if (!endpoint) {
+            setStatus("URL obrigatoria", "amarela");
+            return;
+        }
+
+        const options = { method: m, headers: {} };
+
+        if (m === "POST" || m === "PUT" || m === "PATCH") {
+            options.headers["Content-Type"] = "application/json";
+            const txt = corpo.value.trim();
+            if (txt.length > 0) {
+                try {
+                    JSON.parse(txt);
+                    options.body = txt;
+                } catch {
+                    setStatus("JSON invalido", "vermelha");
+                    resposta.textContent = "O corpo informado nao e JSON valido.";
+                    return;
+                }
+            }
+        }
+
+        setStatus("Enviando...", "amarela");
+        resposta.textContent = "Carregando...";
+
+        try {
+            const r = await fetch(endpoint, options);
+            const raw = await r.text();
+            let corpoFormatado = raw;
+            try {
+                corpoFormatado = JSON.stringify(JSON.parse(raw), null, 2);
+            } catch {
+                // Mantem texto original quando nao for JSON.
+            }
+
+            const cls = r.ok ? "verde" : "vermelha";
+            setStatus(`${r.status} ${r.statusText}`, cls);
+            resposta.textContent = corpoFormatado || "(sem corpo de resposta)";
+        } catch (e) {
+            setStatus("Erro de rede", "vermelha");
+            resposta.textContent = e?.message || String(e);
+        }
+    });
+</script>

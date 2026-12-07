@@ -5,7 +5,7 @@ using Models.Operacao;
 
 namespace Web.Pages;
 
-/// <summary>UC04 Apontar causa, UC05 Reclassificar (líder), UC06 Notificar parada prolongada.</summary>
+/// <summary>UC04 Classificar parada, UC05 Reclassificar (líder), UC03 Notificar parada prolongada.</summary>
 public sealed class ParadasModel(IContextoDados ctx, IServicoParadas paradas) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public int? MaquinaId { get; set; }
