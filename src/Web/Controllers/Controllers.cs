@@ -16,7 +16,7 @@ namespace Web.Controllers;
 [ApiController, Route("api/coleta")]
 public sealed class ColetaController(IServicoColeta coleta) : ControllerBase
 {
-    /// <summary>UC01: recebe um lote de eventos do dispositivo.</summary>
+    /// UC01: recebe um lote de eventos do dispositivo.
     [HttpPost("{dispositivoId:int}/eventos")]
     public IActionResult Receber(int dispositivoId, [FromBody] List<EventoRequisicao> lote) =>
         Ok(coleta.ReceberLote(dispositivoId, lote.Select(e => new EventoColeta
@@ -53,7 +53,7 @@ public sealed class OrdensController(IServicoOrdens ordens, IServicoQualidade qu
     [HttpPost("{id:int}/encerramento")] public IActionResult Encerrar(int id, UsuarioRequisicao r) => Ok(ordens.Encerrar(id, r.UsuarioId));
     [HttpGet("{id:int}/consolidado")] public IActionResult Consolidado(int id) => Ok(ordens.Consolidar(id));
 
-    /// <summary>UC10: refugo e retrabalho da ordem.</summary>
+    /// UC10: refugo e retrabalho da ordem.
     [HttpPost("{id:int}/registros-qualidade")]
     public IActionResult RegistrarQualidade(int id, RegistroQualidadeRequisicao r) =>
         Ok(qualidade.Registrar(id, r.Tipo, r.Quantidade, r.Motivo, r.UsuarioId));
@@ -115,7 +115,7 @@ public sealed class ManutencaoController(IServicoManutencao manutencao, IServico
     [HttpPost("chamados/{id:int}/encerramento")] public IActionResult Encerrar(int id, UsuarioRequisicao r) => Ok(manutencao.Encerrar(id, r.UsuarioId));
     [HttpPost("notificacoes/{id:long}/entrega")] public IActionResult Entrega(long id, bool sucesso = true) => Ok(manutencao.EntregarNotificacao(id, sucesso));
 
-    /// <summary>UC18: histórico do equipamento.</summary>
+    /// UC18: histórico do equipamento.
     [HttpGet("maquinas/{id:int}/historico")] public IActionResult Historico(int id) => Ok(relatorios.HistoricoDoEquipamento(id));
 }
 
@@ -151,7 +151,7 @@ public sealed class AnaliseController(IServicoAnalise analise) : ControllerBase
 [ApiController, Route("api/relatorios")]
 public sealed class RelatoriosController(IServicoRelatorios relatorios) : ControllerBase
 {
-    /// <summary>UC17: relatório exportado em CSV.</summary>
+    /// UC17: relatório exportado em CSV.
     [HttpGet("{tipo}")]
     public IActionResult Exportar(TipoRelatorio tipo, DateTime inicio, DateTime fim) =>
         File(relatorios.Exportar(tipo, inicio, fim), "text/csv", $"{tipo.ToString().ToLowerInvariant()}.csv");
@@ -163,7 +163,7 @@ public sealed class CadastrosController(IServicoCadastros cadastros) : Controlle
     [HttpGet("{tipo}")]
     public IActionResult Listar(string tipo) => Ok(Invocar(nameof(IServicoCadastros.Listar), TiposCadastro.Tipo(tipo)));
 
-    /// <summary>UC15/UC16: inclui ou altera (com Id) uma entidade de cadastro; exige perfil PCP.</summary>
+    /// UC15/UC16: inclui ou altera (com Id) uma entidade de cadastro; exige perfil PCP.
     [HttpPost("{tipo}")]
     public IActionResult Salvar(string tipo, int usuarioId, [FromBody] JsonElement corpo)
     {

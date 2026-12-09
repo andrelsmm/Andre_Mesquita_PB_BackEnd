@@ -33,7 +33,7 @@
                 }
                 @if (c.EmAberto)
                 {
-                    <details><summary>registrar atendimento / encerrar</summary>
+                    <details>registrar atendimento / encerrar
                         <form method="post" asp-page-handler="Atender" asp-route-id="@c.Id" class="linha">
                             <input name="diagnostico" placeholder="diagnóstico" required />
                             <input name="acao" placeholder="ação realizada" required />

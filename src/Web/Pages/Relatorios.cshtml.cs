@@ -5,7 +5,7 @@ using Models.Enumeracoes;
 
 namespace Web.Pages;
 
-/// <summary>UC17: Emitir relatórios exportáveis em CSV (RF22).</summary>
+/// UC17: Emitir relatórios exportáveis em CSV (RF22).
 public sealed class RelatoriosModel(IContextoDados ctx, IServicoRelatorios relatorios, IRelogio relogio) : PaginaBase(ctx)
 {
     public DateTime Inicio => relogio.Agora.Date.AddDays(-30);

@@ -6,7 +6,7 @@ using Repositories.Csv;
 
 namespace Repositories;
 
-/// <summary>Guarda a versão mais recente de cada Id. Thread-safe por bloqueio; as enumerações devolvem uma cópia.</summary>
+/// Guarda a versão mais recente de cada Id. Thread-safe por bloqueio; as enumerações devolvem uma cópia.
 public class RepositorioMemoria<T> : IRepositorio<T> where T : class, IEntidade
 {
     protected readonly object Trava = new();
@@ -49,7 +49,7 @@ public class RepositorioMemoria<T> : IRepositorio<T> where T : class, IEntidade
         return atual is null ? Array.Empty<T>() : new[] { atual };
     }
 
-    /// <summary>Carga inicial (sem disparar gravação).</summary>
+    /// Carga inicial (sem disparar gravação).
     protected void Carregar(T entidade)
     {
         _itens[entidade.Chave] = entidade;
@@ -68,10 +68,10 @@ public class RepositorioMemoria<T> : IRepositorio<T> where T : class, IEntidade
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
-/// <summary>
+/// 
 /// Repositório CSV append-only: cada Adicionar ou Salvar com mudança acrescenta uma linha; salvar sem mudança não grava.
 /// Ao abrir, vale a última linha de cada Id; Historico relê o arquivo e devolve todas as versões.
-/// </summary>
+/// 
 public class RepositorioCsv<T> : RepositorioMemoria<T> where T : class, IEntidade
 {
     private static readonly Encoding Utf8SemBom = new UTF8Encoding(false);

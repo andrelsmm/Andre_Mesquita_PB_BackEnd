@@ -8,7 +8,7 @@ using Models.Operacao;
 
 namespace Services;
 
-/// <summary>UC03 a UC06: paradas, apontamentos, chamado automático e notificação de parada prolongada.</summary>
+/// UC03 a UC06: paradas, apontamentos, chamado automático e notificação de parada prolongada.
 public sealed class ServicoParadas : ServicoBase, IServicoParadas
 {
     public ServicoParadas(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }
@@ -33,7 +33,7 @@ public sealed class ServicoParadas : ServicoBase, IServicoParadas
     private PeriodoParada ObterParada(long id) =>
         PeriodoVigente(id) as PeriodoParada ?? throw new Models.RegraDeNegocioException($"O período {id} não é uma parada.");
 
-    /// <summary>UC04: o operador (ou o líder) classifica a parada; microparadas agrupadas são classificadas em conjunto (A1).</summary>
+    /// UC04: o operador (ou o líder) classifica a parada; microparadas agrupadas são classificadas em conjunto (A1).
     public Apontamento Classificar(long periodoParadaId, int causaId, int usuarioId, string? observacao = null)
     {
         ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao);
@@ -57,7 +57,7 @@ public sealed class ServicoParadas : ServicoBase, IServicoParadas
         return apontamento;
     }
 
-    /// <summary>UC05: só o líder reclassifica; a versão anterior fica, não vigente (RN03).</summary>
+    /// UC05: só o líder reclassifica; a versão anterior fica, não vigente (RN03).
     public Apontamento Reclassificar(long periodoParadaId, int causaId, int usuarioId, string? observacao = null)
     {
         ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao);
@@ -72,7 +72,7 @@ public sealed class ServicoParadas : ServicoBase, IServicoParadas
         return novo;
     }
 
-    /// <summary>UC06 A2: causa de falha de equipamento com abertura automática abre chamado; A1: reaproveita o aberto.</summary>
+    /// UC06 A2: causa de falha de equipamento com abertura automática abre chamado; A1: reaproveita o aberto.
     public ChamadoManutencao? AbrirChamadoSeNecessario(PeriodoParada parada, CausaParada causa)
     {
         if (causa.Categoria != CategoriaCausa.FalhaEquipamento || !causa.AbreChamadoAutomatico) return null;
@@ -97,7 +97,7 @@ public sealed class ServicoParadas : ServicoBase, IServicoParadas
         return chamado;
     }
 
-    /// <summary>UC03: paradas abertas, vigentes e não planejadas acima do limite da linha geram uma notificação única.</summary>
+    /// UC03: paradas abertas, vigentes e não planejadas acima do limite da linha geram uma notificação única.
     public IReadOnlyList<Notificacao> NotificarParadasProlongadas()
     {
         var geradas = new List<Notificacao>();

@@ -7,7 +7,7 @@ using Models.Resultados;
 
 namespace Web.Pages;
 
-/// <summary>UC08: Registrar abertura e encerramento de ordem; UC10: Registrar refugo e retrabalho.</summary>
+/// UC08: Registrar abertura e encerramento de ordem; UC10: Registrar refugo e retrabalho.
 public sealed class OrdensModel(IContextoDados ctx, IServicoOrdens ordens, IServicoQualidade qualidade) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public int? LinhaId { get; set; }

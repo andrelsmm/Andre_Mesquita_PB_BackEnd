@@ -3,7 +3,7 @@ using Models.Cadastro;
 
 namespace Web.Pages;
 
-/// <summary>Ferramenta simples para testar endpoints da API direto na aplicação.</summary>
+/// Ferramenta simples para testar endpoints da API direto na aplicação.
 public sealed class ApiTesteModel(IContextoDados ctx) : PaginaBase(ctx)
 {
     public IReadOnlyList<DispositivoColeta> Dispositivos { get; private set; } = [];

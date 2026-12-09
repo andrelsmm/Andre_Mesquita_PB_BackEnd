@@ -9,7 +9,7 @@ using Models.Resultados;
 
 namespace Services;
 
-/// <summary>UC13 e UC14: análise de perdas e comparação. RN10: nada é agrupado por operador.</summary>
+/// UC13 e UC14: análise de perdas e comparação. RN10: nada é agrupado por operador.
 public sealed class ServicoAnalise : ServicoBase, IServicoAnalise
 {
     private readonly IServicoIndicadores _indicadores;

@@ -4,7 +4,7 @@ using Models.Resultados;
 
 namespace Services;
 
-/// <summary>UC02: Acompanhar a produção em tempo real (RF01, RF02, RF03).</summary>
+/// UC02: Acompanhar a produção em tempo real (RF01, RF02, RF03).
 public sealed class ServicoMonitoramento : ServicoBase, IServicoMonitoramento
 {
     public ServicoMonitoramento(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }

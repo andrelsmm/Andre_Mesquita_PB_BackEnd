@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Repositories.Csv;
 
-/// <summary>Parâmetros do formato. A cultura é derivada da invariante, sem depender dos dados de globalização do SO.</summary>
+/// Parâmetros do formato. A cultura é derivada da invariante, sem depender dos dados de globalização do SO.
 public sealed class OpcoesCsv
 {
     public char Separador { get; init; } = ';';
@@ -23,10 +23,10 @@ public sealed class OpcoesCsv
     }
 }
 
-/// <summary>Registro lido: número da linha física em que começou e os campos.</summary>
+/// Registro lido: número da linha física em que começou e os campos.
 public sealed record LinhaCsv(int Numero, IReadOnlyList<string> Campos);
 
-/// <summary>Leitor em fluxo (máquina de estados), no estilo RFC 4180.</summary>
+/// Leitor em fluxo (máquina de estados), no estilo RFC 4180.
 public sealed class CsvLeitor
 {
     private readonly OpcoesCsv _opcoes;
@@ -115,7 +115,7 @@ public sealed class CsvLeitor
     }
 }
 
-/// <summary>Escreve linhas terminadas em CRLF, citando apenas o necessário.</summary>
+/// Escreve linhas terminadas em CRLF, citando apenas o necessário.
 public sealed class CsvEscritor
 {
     private readonly OpcoesCsv _opcoes;
@@ -140,7 +140,7 @@ public sealed class CsvEscritor
     }
 }
 
-/// <summary>Valor inválido em uma coluna: a linha é rejeitada, o arquivo continua.</summary>
+/// Valor inválido em uma coluna: a linha é rejeitada, o arquivo continua.
 public sealed class CampoInvalidoException : Exception
 {
     public string Coluna { get; }
@@ -148,7 +148,7 @@ public sealed class CampoInvalidoException : Exception
         : base($"coluna '{coluna}': valor '{valor}' não é {esperado}") => Coluna = coluna;
 }
 
-/// <summary>Colunas obrigatórias ausentes: o arquivo inteiro é recusado.</summary>
+/// Colunas obrigatórias ausentes: o arquivo inteiro é recusado.
 public sealed class CabecalhoInvalidoException : Exception
 {
     public IReadOnlyList<string> Ausentes { get; }

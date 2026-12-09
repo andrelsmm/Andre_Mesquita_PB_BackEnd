@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Repositories.Csv;
 
-/// <summary>Acesso tipado aos campos de uma linha pelo nome da coluna. Todo erro vira CampoInvalidoException.</summary>
+/// Acesso tipado aos campos de uma linha pelo nome da coluna. Todo erro vira CampoInvalidoException.
 public sealed class RegistroCsv
 {
     private static readonly string[] FormatosData =
@@ -128,7 +128,7 @@ public sealed class RegistroCsv
     }
 }
 
-/// <summary>Formatadores da escrita, simétricos às conversões da leitura.</summary>
+/// Formatadores da escrita, simétricos às conversões da leitura.
 public static class FormatoCsv
 {
     public static string Logico(bool v) => v ? "1" : "0";
@@ -139,7 +139,7 @@ public static class FormatoCsv
     public static string Nome(Enum? v) => v?.ToString() ?? "";
 }
 
-/// <summary>Contrato de conversão entre linha e entidade.</summary>
+/// Contrato de conversão entre linha e entidade.
 public interface IMapeadorCsv<T>
 {
     IReadOnlyList<string> Cabecalho { get; }
@@ -147,7 +147,7 @@ public interface IMapeadorCsv<T>
     IReadOnlyList<string?> Desmontar(T item);
 }
 
-/// <summary>Combina leitor, escritor e mapeador.</summary>
+/// Combina leitor, escritor e mapeador.
 public sealed class ArquivoCsv<T>
 {
     private readonly IMapeadorCsv<T> _mapeador;

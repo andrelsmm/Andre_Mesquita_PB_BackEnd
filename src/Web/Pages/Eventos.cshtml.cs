@@ -6,7 +6,7 @@ using Models.Operacao;
 
 namespace Web.Pages;
 
-/// <summary>UC01: Coletar eventos: eventos recebidos, linha do tempo derivada e simulador de dispositivo.</summary>
+/// UC01: Coletar eventos: eventos recebidos, linha do tempo derivada e simulador de dispositivo.
 public sealed class EventosModel(IContextoDados ctx, IServicoColeta coleta, IRelogio relogio) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public int? MaquinaId { get; set; }
@@ -26,7 +26,7 @@ public sealed class EventosModel(IContextoDados ctx, IServicoColeta coleta, IRel
             Periodos = Ctx.Periodos.Where(p => p.MaquinaId == m).OrderByDescending(p => p.Inicio).ThenByDescending(p => p.Versao).Take(60).ToList();
     }
 
-    /// <summary>Simula um dispositivo: envia um lote (mudança de estado e/ou contagem) com a hora atual, como faria POST /api/coleta.</summary>
+    /// Simula um dispositivo: envia um lote (mudança de estado e/ou contagem) com a hora atual, como faria POST /api/coleta.
     public IActionResult OnPostSimular(int dispositivoId, EstadoMaquina? estado, int? pecas, int minutosAtras) => Executar(() =>
     {
         var d = Ctx.Dispositivos.Obter(dispositivoId) ?? throw new Models.RecursoNaoEncontradoException("Dispositivo", dispositivoId);

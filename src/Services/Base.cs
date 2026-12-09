@@ -6,7 +6,7 @@ using Models.Operacao;
 
 namespace Services;
 
-/// <summary>Base dos serviços: contexto de dados, relógio, opções e verificação de perfil (RN10).</summary>
+/// Base dos serviços: contexto de dados, relógio, opções e verificação de perfil (RN10).
 public abstract class ServicoBase
 {
     protected readonly IContextoDados Ctx;
@@ -22,7 +22,7 @@ public abstract class ServicoBase
 
     protected DateTime Agora => Relogio.Agora;
 
-    /// <summary>RN10: operação restrita por perfil.</summary>
+    /// RN10: operação restrita por perfil.
     protected Usuario ExigirPerfil(int usuarioId, params PerfilUsuario[] perfis)
     {
         var u = Ctx.Usuarios.Obter(usuarioId) ?? throw new RecursoNaoEncontradoException("Usuário", usuarioId);
@@ -41,7 +41,7 @@ public abstract class ServicoBase
         if (!condicao) throw new RegraDeNegocioException(mensagem);
     }
 
-    /// <summary>Período na versão vigente (segue a cadeia "é substituído por" a partir de qualquer versão).</summary>
+    /// Período na versão vigente (segue a cadeia "é substituído por" a partir de qualquer versão).
     protected PeriodoMaquina PeriodoVigente(long periodoId)
     {
         var p = Exigir(Ctx.Periodos, periodoId, "Período");
@@ -49,7 +49,7 @@ public abstract class ServicoBase
         return p;
     }
 
-    /// <summary>Devolve uma função que dá os ids de todas as versões de um período (RN03).</summary>
+    /// Devolve uma função que dá os ids de todas as versões de um período (RN03).
     protected Func<long, HashSet<long>> Cadeias()
     {
         var todos = Ctx.Periodos.ToList();
@@ -69,7 +69,7 @@ public abstract class ServicoBase
         };
     }
 
-    /// <summary>Apontamento vigente de cada parada, considerando todas as versões do período.</summary>
+    /// Apontamento vigente de cada parada, considerando todas as versões do período.
     protected Func<long, Apontamento?> ApontamentosVigentes()
     {
         var cadeia = Cadeias();
@@ -77,7 +77,7 @@ public abstract class ServicoBase
         return paradaId => cadeia(paradaId).SelectMany(id => porParada[id]).MaxBy(a => a.Versao);
     }
 
-    /// <summary>Parada que conta como planejada: pelo estado ou pela causa apontada (RN01).</summary>
+    /// Parada que conta como planejada: pelo estado ou pela causa apontada (RN01).
     protected bool EhPlanejada(PeriodoParada p, Func<long, Apontamento?> apontamento)
     {
         if (p.Planejada || p.ForaDeTurno) return true;

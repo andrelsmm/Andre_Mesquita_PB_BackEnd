@@ -5,7 +5,7 @@ using Models.Manutencao;
 
 namespace Services;
 
-/// <summary>UC06 (abertura manual) e UC07: chamados e intervenções de manutenção.</summary>
+/// UC06 (abertura manual) e UC07: chamados e intervenções de manutenção.
 public sealed class ServicoManutencao : ServicoBase, IServicoManutencao
 {
     public ServicoManutencao(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }
@@ -69,7 +69,7 @@ public sealed class ServicoManutencao : ServicoBase, IServicoManutencao
     public IReadOnlyList<Intervencao> Intervencoes(int chamadoId) =>
         Ctx.Intervencoes.Where(i => i.ChamadoManutencaoId == chamadoId).OrderBy(i => i.Inicio).ToList();
 
-    /// <summary>Retorno do Serviço de Notificação: entregue, ou falha registrada para nova tentativa (UC06 E1).</summary>
+    /// Retorno do Serviço de Notificação: entregue, ou falha registrada para nova tentativa (UC06 E1).
     public Notificacao EntregarNotificacao(long notificacaoId, bool sucesso)
     {
         var n = Exigir(Ctx.Notificacoes, notificacaoId, "Notificação");

@@ -6,11 +6,11 @@ using Models.Qualidade;
 
 namespace Web;
 
-/// <summary>
+/// 
 /// Na primeira execução (banco recém-copiado de dados/), reconstrói as linhas do tempo a partir dos eventos e
 /// executa um roteiro de uso pelos próprios serviços (apontamentos, chamado, conciliação, apurações)
 /// para a apresentação já ter histórico. Cada passo passa pelas mesmas regras de negócio da interface.
-/// </summary>
+/// 
 public static class Demonstracao
 {
     public static void Preparar(IServiceProvider sp, ILogger log)

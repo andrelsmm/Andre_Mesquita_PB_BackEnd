@@ -1,6 +1,6 @@
 namespace Models.Calendario;
 
-/// <summary>Faixa de horário de trabalho de uma linha. DiasDaSemana em números ISO (1 = segunda … 7 = domingo).</summary>
+/// Faixa de horário de trabalho de uma linha. DiasDaSemana em números ISO (1 = segunda … 7 = domingo).
 public class Turno : EntidadeInt
 {
     public int LinhaId { get; set; }
@@ -10,7 +10,7 @@ public class Turno : EntidadeInt
     public TimeSpan HoraFim { get; set; }
     public string DiasDaSemana { get; set; } = "1,2,3,4,5";
 
-    /// <summary>RN07: turno que termina antes de começar cruza a meia-noite.</summary>
+    /// RN07: turno que termina antes de começar cruza a meia-noite.
     public bool CruzaMeiaNoite => HoraFim < HoraInicio;
 
     public IReadOnlySet<int> Dias() =>
@@ -27,7 +27,7 @@ public class Turno : EntidadeInt
         return (inicio, fim);
     }
 
-    /// <summary>RN07: devolve o dia de início do turno que contém o instante, ou null se o instante está fora do turno.</summary>
+    /// RN07: devolve o dia de início do turno que contém o instante, ou null se o instante está fora do turno.
     public DateTime? DiaDoTurno(DateTime instante)
     {
         foreach (var dia in new[] { instante.Date, instante.Date.AddDays(-1) })
@@ -40,7 +40,7 @@ public class Turno : EntidadeInt
 
     public bool Atende(DateTime instante) => DiaDoTurno(instante) is not null;
 
-    /// <summary>Ocorrências do turno recortadas ao intervalo [de, ate).</summary>
+    /// Ocorrências do turno recortadas ao intervalo [de, ate).
     public IEnumerable<(DateTime Inicio, DateTime Fim)> IntervalosEntre(DateTime de, DateTime ate)
     {
         for (var dia = de.Date.AddDays(-1); dia <= ate.Date; dia = dia.AddDays(1))
@@ -53,7 +53,7 @@ public class Turno : EntidadeInt
     }
 }
 
-/// <summary>Intervalo previsto de não produção (manutenção planejada, refeição, feriado).</summary>
+/// Intervalo previsto de não produção (manutenção planejada, refeição, feriado).
 public class ParadaProgramada : EntidadeInt
 {
     public int LinhaId { get; set; }

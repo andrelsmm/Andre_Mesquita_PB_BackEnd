@@ -7,7 +7,7 @@ using Models.Resultados;
 
 namespace Services;
 
-/// <summary>UC17: Emitir relatórios exportáveis (RF22) e UC18: Histórico do equipamento (RF23).</summary>
+/// UC17: Emitir relatórios exportáveis (RF22) e UC18: Histórico do equipamento (RF23).
 public sealed class ServicoRelatorios : ServicoBase, IServicoRelatorios
 {
     private static readonly CultureInfo Br = CriarCultura();
@@ -104,7 +104,7 @@ public sealed class ServicoRelatorios : ServicoBase, IServicoRelatorios
             };
     }
 
-    /// <summary>UC18: falhas, paradas e intervenções do equipamento, com tempo de atendimento e intervalo entre falhas.</summary>
+    /// UC18: falhas, paradas e intervenções do equipamento, com tempo de atendimento e intervalo entre falhas.
     public IReadOnlyList<EntradaHistorico> HistoricoDoEquipamento(int maquinaId)
     {
         Exigir(Ctx.Maquinas, maquinaId, "Máquina");

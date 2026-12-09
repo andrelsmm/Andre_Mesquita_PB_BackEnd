@@ -6,7 +6,7 @@ using Models.Enumeracoes;
 
 namespace Services;
 
-/// <summary>UC15 e UC16: calendário e cadastros, mantidos pelo PCP.</summary>
+/// UC15 e UC16: calendário e cadastros, mantidos pelo PCP.
 public sealed class ServicoCadastros : ServicoBase, IServicoCadastros
 {
     public ServicoCadastros(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }
@@ -25,7 +25,7 @@ public sealed class ServicoCadastros : ServicoBase, IServicoCadastros
         return entidade;
     }
 
-    /// <summary>Novo tempo de ciclo encerra a vigência do anterior, sem apagá-lo (histórico para UC12).</summary>
+    /// Novo tempo de ciclo encerra a vigência do anterior, sem apagá-lo (histórico para UC12).
     private void EncerrarVigenciaAnterior(TempoCiclo novo)
     {
         foreach (var t in Ctx.TemposCiclo.Where(t => t.ProdutoId == novo.ProdutoId && t.MaquinaId == novo.MaquinaId

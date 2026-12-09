@@ -3,7 +3,7 @@ using Models.Enumeracoes;
 
 namespace Models.Operacao;
 
-/// <summary>Registro bruto recebido do dispositivo, preservado como chegou.</summary>
+/// Registro bruto recebido do dispositivo, preservado como chegou.
 public class EventoColeta : EntidadeLong
 {
     public int DispositivoId { get; set; }
@@ -17,7 +17,7 @@ public class EventoColeta : EntidadeLong
     public long? PeriodoMaquinaId { get; set; }
 }
 
-/// <summary>Trecho contínuo da linha do tempo de uma máquina em um único estado (RN01).</summary>
+/// Trecho contínuo da linha do tempo de uma máquina em um único estado (RN01).
 public abstract class PeriodoMaquina : EntidadeLong
 {
     public int MaquinaId { get; set; }
@@ -41,7 +41,7 @@ public abstract class PeriodoMaquina : EntidadeLong
         Fim = fim;
     }
 
-    /// <summary>Tempo do período dentro de [de, ate); período aberto vai até "agora".</summary>
+    /// Tempo do período dentro de [de, ate); período aberto vai até "agora".
     public TimeSpan SobreposicaoCom(DateTime de, DateTime ate, DateTime agora)
     {
         var fim = Fim ?? (agora > Inicio ? agora : Inicio);
@@ -50,7 +50,7 @@ public abstract class PeriodoMaquina : EntidadeLong
         return f > ini ? f - ini : TimeSpan.Zero;
     }
 
-    /// <summary>RN03/RN05: cria a versão seguinte sem apagar esta. O chamador grava as duas.</summary>
+    /// RN03/RN05: cria a versão seguinte sem apagar esta. O chamador grava as duas.
     public PeriodoMaquina NovaVersao()
     {
         var nova = (PeriodoMaquina)MemberwiseClone();
@@ -67,7 +67,7 @@ public abstract class PeriodoMaquina : EntidadeLong
         SubstituidoPorId = nova.Id;
     }
 
-    /// <summary>Conteúdo que, se mudar, gera nova versão de período fechado.</summary>
+    /// Conteúdo que, se mudar, gera nova versão de período fechado.
     public virtual string Assinatura() => $"{Inicio:O}|{Fim:O}|{Estado}";
 
     public virtual void CopiarConteudoDe(PeriodoMaquina outro) => Fim = outro.Fim;
@@ -106,7 +106,7 @@ public class PeriodoParada : PeriodoMaquina
     public override EstadoMaquina Estado =>
         ForaDeTurno ? EstadoMaquina.ForaDeTurno : Planejada ? EstadoMaquina.ParadaPlanejada : EstadoMaquina.ParadaNaoPlanejada;
 
-    /// <summary>UC04: parada não planejada, dentro do turno e que não é microparada.</summary>
+    /// UC04: parada não planejada, dentro do turno e que não é microparada.
     public bool ExigeClassificacao => !Planejada && !ForaDeTurno && !Microparada;
 
     public override string Assinatura() => base.Assinatura() + $"|{Microparada}|{AgrupadorMicroparada}";
@@ -129,7 +129,7 @@ public class PeriodoPreparacao : PeriodoMaquina
     public override EstadoMaquina Estado => EstadoMaquina.Preparacao;
 }
 
-/// <summary>Compromisso de produzir uma quantidade de um produto em uma linha (UC08).</summary>
+/// Compromisso de produzir uma quantidade de um produto em uma linha (UC08).
 public class OrdemProducao : EntidadeInt
 {
     public int ProdutoId { get; set; }
@@ -173,7 +173,7 @@ public class OrdemProducao : EntidadeInt
     }
 }
 
-/// <summary>Classificação de uma parada; cada correção cria um novo apontamento (RN03).</summary>
+/// Classificação de uma parada; cada correção cria um novo apontamento (RN03).
 public class Apontamento : EntidadeLong
 {
     public long PeriodoParadaId { get; set; }
@@ -202,7 +202,7 @@ public class Apontamento : EntidadeLong
         };
     }
 
-    /// <summary>RN03: a nova versão torna esta não vigente, sem apagá-la.</summary>
+    /// RN03: a nova versão torna esta não vigente, sem apagá-la.
     public Apontamento Reclassificar(CausaParada nova, int usuarioId, DateTime instante, string? observacao)
     {
         Regra.Exigir(Vigente, "Só o apontamento vigente pode ser reclassificado.");
@@ -213,7 +213,7 @@ public class Apontamento : EntidadeLong
     }
 }
 
-/// <summary>Registro de auditoria de uma correção aplicada a período já gravado (UC09, RN09).</summary>
+/// Registro de auditoria de uma correção aplicada a período já gravado (UC09, RN09).
 public class CorrecaoRetroativa : EntidadeLong
 {
     public long PeriodoMaquinaId { get; set; }
@@ -240,7 +240,7 @@ public class CorrecaoRetroativa : EntidadeLong
         };
     }
 
-    /// <summary>RN09: liberação expressa do PCP para período encerrado.</summary>
+    /// RN09: liberação expressa do PCP para período encerrado.
     public void LiberarPorPcp(int usuarioPcpId)
     {
         Regra.Exigir(!Aplicada, "A correção já foi aplicada.");

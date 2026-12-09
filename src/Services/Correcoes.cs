@@ -7,7 +7,7 @@ using Models.Operacao;
 
 namespace Services;
 
-/// <summary>UC09: Corrigir atribuição retroativa (RF12, RF18, RN03, RN09).</summary>
+/// UC09: Corrigir atribuição retroativa (RF12, RF18, RN03, RN09).
 public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
 {
     private readonly IServicoIndicadores _indicadores;
@@ -45,7 +45,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
         return Processar(c, p, u);
     }
 
-    /// <summary>UC09 A3: lançamento manual de intervalo sem coleta, sem lacuna nem sobreposição (RN01, E1).</summary>
+    /// UC09 A3: lançamento manual de intervalo sem coleta, sem lacuna nem sobreposição (RN01, E1).
     public CorrecaoRetroativa LancarManual(int maquinaId, DateTime inicio, DateTime fim, EstadoMaquina estado, int usuarioId, string justificativa)
     {
         var u = ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
@@ -69,7 +69,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
         return c;
     }
 
-    /// <summary>RN09: o PCP libera a correção pendente em período encerrado, e ela é aplicada.</summary>
+    /// RN09: o PCP libera a correção pendente em período encerrado, e ela é aplicada.
     public CorrecaoRetroativa LiberarPeriodoEncerrado(long correcaoId, int usuarioPcpId)
     {
         ExigirPerfil(usuarioPcpId, PerfilUsuario.Pcp);
@@ -102,7 +102,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
         return c;
     }
 
-    /// <summary>Grava a correção como nova versão do período (RN03) e reapura os indicadores afetados (RF18, RN08).</summary>
+    /// Grava a correção como nova versão do período (RN03) e reapura os indicadores afetados (RF18, RN08).
     private void Aplicar(CorrecaoRetroativa c)
     {
         PeriodoMaquina resultante;

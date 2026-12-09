@@ -4,7 +4,7 @@ using Models.Analise;
 
 namespace Web.Pages;
 
-/// <summary>UC12: Apurar indicadores de eficiência (RF15, RF18, RN08).</summary>
+/// UC12: Apurar indicadores de eficiência (RF15, RF18, RN08).
 [IgnoreAntiforgeryToken] // o botão Apurar reaproveita o formulário GET dos filtros
 public sealed class IndicadoresModel(IContextoDados ctx, IServicoIndicadores indicadores, IRelogio relogio) : PaginaBase(ctx)
 {

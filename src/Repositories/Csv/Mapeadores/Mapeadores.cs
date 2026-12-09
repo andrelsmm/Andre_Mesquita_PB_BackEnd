@@ -115,7 +115,7 @@ public sealed class MapeadorEventoColeta : IMapeadorCsv<EventoColeta>
     };
 }
 
-/// <summary>Leitura e escrita de propriedades simples por reflexão (base dos mapeadores genéricos).</summary>
+/// Leitura e escrita de propriedades simples por reflexão (base dos mapeadores genéricos).
 internal static class Reflexao
 {
     private static readonly HashSet<Type> Simples = new()
@@ -185,7 +185,7 @@ internal static class Reflexao
     };
 }
 
-/// <summary>Usa as propriedades públicas simples (get e set) e nomeia as colunas em camelCase.</summary>
+/// Usa as propriedades públicas simples (get e set) e nomeia as colunas em camelCase.
 public sealed class MapeadorReflexao<T> : IMapeadorCsv<T> where T : class, new()
 {
     private readonly IReadOnlyList<PropertyInfo> _props = Reflexao.Propriedades(typeof(T));
@@ -201,7 +201,7 @@ public sealed class MapeadorReflexao<T> : IMapeadorCsv<T> where T : class, new()
     public IReadOnlyList<string?> Desmontar(T item) => _props.Select(p => Reflexao.Escrever(item, p)).ToList();
 }
 
-/// <summary>Grava os três tipos de período num só arquivo (periodos.csv), distinguidos pela coluna tipo.</summary>
+/// Grava os três tipos de período num só arquivo (periodos.csv), distinguidos pela coluna tipo.
 public sealed class MapeadorPeriodo : IMapeadorCsv<PeriodoMaquina>
 {
     private static readonly Dictionary<string, Type> Tipos = new()

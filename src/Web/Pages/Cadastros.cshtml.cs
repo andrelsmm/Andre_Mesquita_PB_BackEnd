@@ -5,7 +5,7 @@ using Models;
 
 namespace Web.Pages;
 
-/// <summary>UC15: Manter calendário (turnos, paradas programadas); UC16: Manter cadastros. Exige perfil PCP (RN10).</summary>
+/// UC15: Manter calendário (turnos, paradas programadas); UC16: Manter cadastros. Exige perfil PCP (RN10).
 public sealed class CadastrosModel(IContextoDados ctx, IServicoCadastros cadastros) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public string Tipo { get; set; } = "maquinas";

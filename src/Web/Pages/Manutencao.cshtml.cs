@@ -6,7 +6,7 @@ using Models.Resultados;
 
 namespace Web.Pages;
 
-/// <summary>UC07: Registrar atendimento de manutenção; abertura manual de chamado; notificações (UC06); UC18 histórico.</summary>
+/// UC07: Registrar atendimento de manutenção; abertura manual de chamado; notificações (UC06); UC18 histórico.
 public sealed class ManutencaoModel(IContextoDados ctx, IServicoManutencao manutencao, IServicoRelatorios relatorios) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public bool Abertos { get; set; }

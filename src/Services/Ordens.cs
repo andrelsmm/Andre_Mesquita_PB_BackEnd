@@ -6,7 +6,7 @@ using Models.Resultados;
 
 namespace Services;
 
-/// <summary>UC08: Abrir e encerrar ordem de produção.</summary>
+/// UC08: Abrir e encerrar ordem de produção.
 public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
 {
     public ServicoOrdens(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }
@@ -14,7 +14,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
     public IReadOnlyList<OrdemProducao> Listar(int? linhaId = null) =>
         Ctx.Ordens.Where(o => linhaId is null || o.LinhaId == linhaId).OrderBy(o => o.LinhaId).ThenBy(o => o.Numero).ToList();
 
-    /// <summary>Ordens liberadas vindas do ERP; só entram as de número novo.</summary>
+    /// Ordens liberadas vindas do ERP; só entram as de número novo.
     public int ImportarDoErp(IEnumerable<OrdemProducao> ordensErp)
     {
         var numeros = Ctx.Ordens.Select(o => o.Numero).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -36,7 +36,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
 
     public OrdemProducao? OrdemEmExecucao(int linhaId) => OrdemEmExecucaoNaLinha(linhaId);
 
-    /// <summary>Abre a ordem; a que estava em execução na linha é encerrada automaticamente.</summary>
+    /// Abre a ordem; a que estava em execução na linha é encerrada automaticamente.
     public ResultadoAbertura Abrir(int ordemId, int usuarioId)
     {
         ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
@@ -59,7 +59,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
         return new ResultadoAbertura(ordem, anterior);
     }
 
-    /// <summary>Encerra a ordem e marca o apontamento consolidado como enviado ao ERP (integração simulada).</summary>
+    /// Encerra a ordem e marca o apontamento consolidado como enviado ao ERP (integração simulada).
     public OrdemProducao Encerrar(int ordemId, int usuarioId)
     {
         ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
@@ -79,7 +79,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
         return ordem;
     }
 
-    /// <summary>UC08 passo 6: quantidade, refugo, retrabalho e tempo de parada da ordem.</summary>
+    /// UC08 passo 6: quantidade, refugo, retrabalho e tempo de parada da ordem.
     public ApontamentoConsolidado Consolidar(int ordemId)
     {
         var ordem = Exigir(Ctx.Ordens, ordemId, "Ordem de produção");

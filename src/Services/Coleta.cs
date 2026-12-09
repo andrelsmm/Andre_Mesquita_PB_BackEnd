@@ -7,7 +7,7 @@ using Models.Resultados;
 
 namespace Services;
 
-/// <summary>UC01: Coletar eventos do chão de fábrica.</summary>
+/// UC01: Coletar eventos do chão de fábrica.
 public sealed class ServicoColeta : ServicoBase, IServicoColeta
 {
     public ServicoColeta(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }
@@ -63,7 +63,7 @@ public sealed class ServicoColeta : ServicoBase, IServicoColeta
 
     public EstadoMaquina EstadoDe(PeriodoMaquina periodo) => periodo.Estado;
 
-    /// <summary>Refaz a linha do tempo da máquina a partir dos eventos incorporados (RN01, RN02, RN03, RN05).</summary>
+    /// Refaz a linha do tempo da máquina a partir dos eventos incorporados (RN01, RN02, RN03, RN05).
     public void ReconstruirLinhaDoTempo(int maquinaId)
     {
         var maquina = Exigir(Ctx.Maquinas, maquinaId, "Máquina");
@@ -81,7 +81,7 @@ public sealed class ServicoColeta : ServicoBase, IServicoColeta
         Ctx.ReconstituirRelacoes();
     }
 
-    /// <summary>RN01: cada período termina onde o próximo começa; estados repetidos são fundidos.</summary>
+    /// RN01: cada período termina onde o próximo começa; estados repetidos são fundidos.
     private static List<PeriodoMaquina> DerivarPeriodos(int maquinaId, List<EventoColeta> eventos)
     {
         var derivados = new List<PeriodoMaquina>();
@@ -118,11 +118,11 @@ public sealed class ServicoColeta : ServicoBase, IServicoColeta
         return p;
     }
 
-    /// <summary>
+    /// 
     /// A diferença entre leituras vai para o período de produção que contém a leitura mais recente.
     /// Contador menor que o anterior: rollover se o anterior estava nos 10% finais da escala e o novo nos 10% iniciais;
     /// caso contrário, reinício do equipamento (descontinuidade, nenhuma produção estimada), UC01 A2.
-    /// </summary>
+    /// 
     private void AcumularContagens(List<PeriodoMaquina> derivados, List<EventoColeta> eventos)
     {
         var producao = derivados.OfType<PeriodoProducao>().ToList();
@@ -148,7 +148,7 @@ public sealed class ServicoColeta : ServicoBase, IServicoColeta
         }
     }
 
-    /// <summary>RN02: microparadas são marcadas e agrupadas (janela de agrupamento), nunca descartadas.</summary>
+    /// RN02: microparadas são marcadas e agrupadas (janela de agrupamento), nunca descartadas.
     private void MarcarMicroparadas(Linha linha, List<PeriodoMaquina> derivados)
     {
         PeriodoParada? ultima = null;
@@ -164,10 +164,10 @@ public sealed class ServicoColeta : ServicoBase, IServicoColeta
         }
     }
 
-    /// <summary>
+    /// 
     /// RN03/RN05: período aberto é atualizado no lugar; período fechado cujo conteúdo mudou ganha nova versão
     /// (Versao + 1) e a anterior recebe SubstituidoPorId. Turno e ordem são atribuídos pelo início do período.
-    /// </summary>
+    /// 
     private List<PeriodoMaquina> AplicarVersionamento(Maquina maquina, List<PeriodoMaquina> derivados)
     {
         var atuais = Ctx.Periodos

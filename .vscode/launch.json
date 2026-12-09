@@ -1,6 +1,7 @@
 {
   "version": "0.2.0",
   "configurations": [
+    
     {
       "name": "Web (Razor Pages + API)",
       "type": "coreclr",

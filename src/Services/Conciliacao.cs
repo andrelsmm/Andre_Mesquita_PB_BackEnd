@@ -5,7 +5,7 @@ using Models.Qualidade;
 
 namespace Services;
 
-/// <summary>UC11: Conciliar contagem automática e conferida (RF14, RF19).</summary>
+/// UC11: Conciliar contagem automática e conferida (RF14, RF19).
 public sealed class ServicoConciliacao : ServicoBase, IServicoConciliacao
 {
     public ServicoConciliacao(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }

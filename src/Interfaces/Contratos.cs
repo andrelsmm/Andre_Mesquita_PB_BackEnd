@@ -10,13 +10,13 @@ using Models.Resultados;
 
 namespace Interfaces;
 
-/// <summary>Relógio injetável (RelogioSistema em produção, RelogioFixo nos testes).</summary>
+/// Relógio injetável (RelogioSistema em produção, RelogioFixo nos testes).
 public interface IRelogio
 {
     DateTime Agora { get; }
 }
 
-/// <summary>Coleção de entidades. Nada é removido: Salvar registra uma nova versão (RN03, RN08).</summary>
+/// Coleção de entidades.
 public interface IRepositorio<T> : IEnumerable<T> where T : class, IEntidade
 {
     int Count { get; }
@@ -27,7 +27,7 @@ public interface IRepositorio<T> : IEnumerable<T> where T : class, IEntidade
     IReadOnlyList<T> Historico(long id);
 }
 
-/// <summary>Reúne os repositórios. Os serviços só conhecem esta interface.</summary>
+/// Reúne os repositórios. Os serviços só conhecem esta interface.
 public interface IContextoDados
 {
     IRepositorio<Linha> Linhas { get; }
@@ -52,14 +52,14 @@ public interface IContextoDados
     IRepositorio<Notificacao> Notificacoes { get; }
     IRepositorio<ApuracaoIndicador> Apuracoes { get; }
 
-    /// <summary>Repositório pelo tipo da entidade (usado pelo cadastro genérico, UC15/UC16).</summary>
+    /// Repositório pelo tipo da entidade (usado pelo cadastro genérico, UC15/UC16).
     IRepositorio<T> Repositorio<T>() where T : class, IEntidade;
 
-    /// <summary>Reconstitui as relações em memória: Linha.Maquinas e OrdemProducao.PeriodosProducao.</summary>
+    /// Reconstitui as relações em memória: Linha.Maquinas e OrdemProducao.PeriodosProducao.
     void ReconstituirRelacoes();
 }
 
-// ---------------------------------------------------------------- serviços (TP4)
+// serviços (TP4)
 
 public interface IServicoColeta
 {
@@ -100,7 +100,7 @@ public interface IServicoConciliacao
 
 public interface IServicoIndicadores
 {
-    /// <summary>Calcula sem gravar (usado pela comparação do UC14).</summary>
+    /// Calcula sem gravar (usado pela comparação do UC14).
     ApuracaoIndicador Calcular(int maquinaId, DateTime inicio, DateTime fim, int? turnoId = null, int? ordemProducaoId = null);
     ApuracaoIndicador Apurar(int maquinaId, DateTime inicio, DateTime fim, int? turnoId = null, int? ordemProducaoId = null);
     ApuracaoIndicador Recalcular(long apuracaoId);
@@ -108,7 +108,7 @@ public interface IServicoIndicadores
     int ReapurarAfetadas(int maquinaId, DateTime inicio, DateTime fim);
 }
 
-// ---------------------------------------------------------------- serviços (TP5)
+// serviços (TP5)
 
 public interface IServicoMonitoramento
 {

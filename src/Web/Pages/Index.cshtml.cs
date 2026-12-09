@@ -5,7 +5,7 @@ using Models.Resultados;
 
 namespace Web.Pages;
 
-/// <summary>UC02: Acompanhar a produção em tempo real (RF01, RF02, RF03).</summary>
+/// UC02: Acompanhar a produção em tempo real (RF01, RF02, RF03).
 public sealed class IndexModel(IContextoDados ctx, IServicoMonitoramento monitoramento, IServicoParadas paradas,
     IServicoManutencao manutencao, IServicoCorrecoes correcoes, IServicoConciliacao conciliacao) : PaginaBase(ctx)
 {

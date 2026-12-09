@@ -3,7 +3,7 @@
 @functions {
     public class UsuarioModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
-        /// <summary>Troca o usuário atual (perfil usado em RN10) e volta para a página de origem.</summary>
+        /// Troca o usuário atual (perfil usado em RN10) e volta para a página de origem.
         public Microsoft.AspNetCore.Mvc.IActionResult OnGet(int id, string? volta)
         {
             if (id > 0) Response.Cookies.Append(PaginaBase.CookieUsuario, id.ToString());

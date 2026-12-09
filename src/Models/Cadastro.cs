@@ -2,7 +2,7 @@ using Models.Enumeracoes;
 
 namespace Models.Cadastro;
 
-/// <summary>Conjunto ordenado de máquinas que produz um mesmo item.</summary>
+/// Conjunto ordenado de máquinas que produz um mesmo item.
 public class Linha : EntidadeInt
 {
     public string Codigo { get; set; } = "";
@@ -12,14 +12,14 @@ public class Linha : EntidadeInt
     public bool Ativa { get; set; } = true;
     public List<Maquina> Maquinas { get; } = new();
 
-    /// <summary>RN02: parada abaixo do limite da linha é microparada.</summary>
+    /// RN02: parada abaixo do limite da linha é microparada.
     public bool EhMicroparada(TimeSpan duracao) => duracao < TimeSpan.FromSeconds(LimiteMicroparadaSegundos);
 
-    /// <summary>RF04: parada acima do limite da linha exige notificação.</summary>
+    /// RF04: parada acima do limite da linha exige notificação.
     public bool EhParadaProlongada(TimeSpan duracao) => duracao > TimeSpan.FromMinutes(LimiteParadaProlongadaMinutos);
 }
 
-/// <summary>Equipamento individual cuja linha do tempo o sistema mantém.</summary>
+/// Equipamento individual cuja linha do tempo o sistema mantém.
 public class Maquina : EntidadeInt
 {
     public int LinhaId { get; set; }
@@ -29,7 +29,7 @@ public class Maquina : EntidadeInt
     public bool Ativa { get; set; } = true;
 }
 
-/// <summary>Equipamento que informa mudanças de estado e contagem.</summary>
+/// Equipamento que informa mudanças de estado e contagem.
 public class DispositivoColeta : EntidadeInt
 {
     public int MaquinaId { get; set; }
@@ -44,7 +44,7 @@ public class DispositivoColeta : EntidadeInt
         if (InstanteUltimoEvento is null || instanteOrigem > InstanteUltimoEvento) InstanteUltimoEvento = instanteOrigem;
     }
 
-    /// <summary>UC01 E2: sem eventos além da tolerância.</summary>
+    /// UC01 E2: sem eventos além da tolerância.
     public bool EmSilencio(DateTime agora) =>
         InstanteUltimoEvento is null || agora - InstanteUltimoEvento.Value > TimeSpan.FromMinutes(ToleranciaSilencioMinutos);
 }
@@ -56,7 +56,7 @@ public class Produto : EntidadeInt
     public string UnidadeMedida { get; set; } = "pç";
 }
 
-/// <summary>Classe de associação Produto x Maquina, com vigência.</summary>
+/// Classe de associação Produto x Maquina, com vigência.
 public class TempoCiclo : EntidadeInt
 {
     public int ProdutoId { get; set; }

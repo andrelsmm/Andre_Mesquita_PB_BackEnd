@@ -5,7 +5,7 @@ using Repositories;
 
 namespace Web.Pages;
 
-/// <summary>Validação de arquivos CSV (TP3) e importação de ordens do ERP (UC08 pré-condição / RF21).</summary>
+/// Validação de arquivos CSV (TP3) e importação de ordens do ERP (UC08 pré-condição / RF21).
 public sealed class ImportarModel(IContextoDados ctx, ImportadorCsv importador, IServicoOrdens ordens) : PaginaBase(ctx)
 {
     [BindProperty] public string Tipo { get; set; } = "maquinas";

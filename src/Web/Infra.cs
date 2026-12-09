@@ -5,7 +5,7 @@ using Models;
 
 namespace Web;
 
-/// <summary>Localiza a pasta de exemplos dados/ (configuração PastaDados ou busca ascendente) e define o banco.</summary>
+/// Localiza a pasta de exemplos dados/ (configuração PastaDados ou busca ascendente) e define o banco.
 public sealed record PastaDados(string Dados, string Banco)
 {
     public static PastaDados Resolver(IConfiguration config, string raiz)
@@ -23,7 +23,7 @@ public sealed record PastaDados(string Dados, string Banco)
     }
 }
 
-/// <summary>Converte violações de regra em ProblemDetails: 403 (perfil), 404 (recurso) e 422 (regra).</summary>
+/// Converte violações de regra em ProblemDetails: 403 (perfil), 404 (recurso) e 422 (regra).
 public sealed class FiltroDeErros : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
@@ -42,7 +42,7 @@ public sealed class FiltroDeErros : IExceptionFilter
     }
 }
 
-/// <summary>Formatação usada nas páginas.</summary>
+/// Formatação usada nas páginas.
 public static class Fmt
 {
     private static readonly CultureInfo Br = new Func<CultureInfo>(() =>

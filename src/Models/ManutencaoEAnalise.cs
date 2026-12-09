@@ -2,7 +2,7 @@ using Models.Enumeracoes;
 
 namespace Models.Manutencao
 {
-    /// <summary>Solicitação de atendimento decorrente de parada por falha (UC06, UC07).</summary>
+    /// Solicitação de atendimento decorrente de parada por falha (UC06, UC07).
     public class ChamadoManutencao : EntidadeInt
     {
         public int MaquinaId { get; set; }
@@ -34,7 +34,7 @@ namespace Models.Manutencao
         }
     }
 
-    /// <summary>Atendimento executado sobre um chamado (UC07).</summary>
+    /// Atendimento executado sobre um chamado (UC07).
     public class Intervencao : EntidadeInt
     {
         public int ChamadoManutencaoId { get; set; }
@@ -64,7 +64,7 @@ namespace Models.Manutencao
 
 namespace Models.Analise
 {
-    /// <summary>Fotografia dos indicadores de um intervalo, com a versão dos dados (RN08).</summary>
+    /// Fotografia dos indicadores de um intervalo, com a versão dos dados (RN08).
     public class ApuracaoIndicador : EntidadeLong
     {
         public int MaquinaId { get; set; }
@@ -99,7 +99,7 @@ namespace Models.Analise
         public decimal? EficienciaGlobal => Desempenho is null ? null : Math.Round(Disponibilidade * Desempenho.Value * Qualidade, 4);
     }
 
-    /// <summary>Aviso emitido pelo sistema e entregue pelo Serviço de Notificação (UC03, UC06).</summary>
+    /// Aviso emitido pelo sistema e entregue pelo Serviço de Notificação (UC03, UC06).
     public class Notificacao : EntidadeLong
     {
         public long? PeriodoParadaId { get; set; }
@@ -120,7 +120,7 @@ namespace Models.Analise
             Situacao = SituacaoNotificacao.Entregue;
         }
 
-        /// <summary>UC06 E1: a falha fica registrada e a notificação volta para nova tentativa.</summary>
+        /// UC06 E1: a falha fica registrada e a notificação volta para nova tentativa.
         public void RegistrarFalha()
         {
             // Entregue é estado final: retorno tardio de falha não desfaz a entrega confirmada

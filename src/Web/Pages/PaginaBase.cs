@@ -9,10 +9,10 @@ using Models.Calendario;
 
 namespace Web.Pages;
 
-/// <summary>
+/// 
 /// Base das páginas: usuário atual (cookie escolhido na barra superior; não há autenticação nesta etapa),
 /// mensagens de retorno e execução protegida de comandos (erros de regra viram mensagem, não exceção).
-/// </summary>
+/// 
 public abstract class PaginaBase : PageModel
 {
     public const string CookieUsuario = "usuarioId";
@@ -29,7 +29,7 @@ public abstract class PaginaBase : PageModel
         return int.TryParse(http.Request.Cookies[CookieUsuario], out var id) ? ctx.Usuarios.Obter(id) : null;
     }
 
-    /// <summary>Executa um comando; sucesso e erro voltam como mensagem na própria página (PRG).</summary>
+    /// Executa um comando; sucesso e erro voltam como mensagem na própria página (PRG).
     protected IActionResult Executar(Func<string> comando, object? rota = null)
     {
         try { TempData["ok"] = comando(); }
@@ -50,7 +50,7 @@ public abstract class PaginaBase : PageModel
     public string NomeUsuario(int? id) => id is int i && Ctx.Usuarios.Obter(i) is { } u ? u.Nome : "-";
 }
 
-/// <summary>Entidades de cadastro mantidas pelo PCP (UC15/UC16), pelo nome usado na URL.</summary>
+/// Entidades de cadastro mantidas pelo PCP (UC15/UC16), pelo nome usado na URL.
 public static class TiposCadastro
 {
     public static readonly IReadOnlyDictionary<string, (Type Tipo, string Titulo)> Todos = new Dictionary<string, (Type, string)>
@@ -69,7 +69,7 @@ public static class TiposCadastro
     public static Type Tipo(string nome) =>
         Todos.TryGetValue(nome, out var t) ? t.Tipo : throw new RecursoNaoEncontradoException("Cadastro", nome);
 
-    /// <summary>Propriedades editáveis: simples, com get/set públicos, Id primeiro.</summary>
+    /// Propriedades editáveis: simples, com get/set públicos, Id primeiro.
     public static IReadOnlyList<PropertyInfo> Campos(Type t) => t.GetProperties()
         .Where(p => p.CanRead && p.CanWrite && p.GetSetMethod() is not null && Simples(p.PropertyType))
         .OrderBy(p => p.Name == "Id" ? 0 : 1).ToList();
@@ -90,7 +90,7 @@ public static class TiposCadastro
         _ => Convert.ToString(v, CultureInfo.InvariantCulture) ?? ""
     };
 
-    /// <summary>Converte o valor do formulário para o tipo da propriedade; vazio em anulável vira null.</summary>
+    /// Converte o valor do formulário para o tipo da propriedade; vazio em anulável vira null.
     public static object? Converter(PropertyInfo p, string? valor)
     {
         var t = Nullable.GetUnderlyingType(p.PropertyType);

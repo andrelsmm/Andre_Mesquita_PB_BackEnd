@@ -5,7 +5,7 @@ using Models.Operacao;
 
 namespace Web.Pages;
 
-/// <summary>UC09: Corrigir atribuição retroativa (RF12, RF18, RN03, RN09).</summary>
+/// UC09: Corrigir atribuição retroativa (RF12, RF18, RN03, RN09).
 public sealed class CorrecoesModel(IContextoDados ctx, IServicoCorrecoes correcoes, IRelogio relogio) : PaginaBase(ctx)
 {
     [BindProperty(SupportsGet = true)] public int? MaquinaId { get; set; }

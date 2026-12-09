@@ -4,7 +4,7 @@ using Models.Qualidade;
 
 namespace Services;
 
-/// <summary>UC10: Registrar refugo e retrabalho (RF13).</summary>
+/// UC10: Registrar refugo e retrabalho (RF13).
 public sealed class ServicoQualidade : ServicoBase, IServicoQualidade
 {
     public ServicoQualidade(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }

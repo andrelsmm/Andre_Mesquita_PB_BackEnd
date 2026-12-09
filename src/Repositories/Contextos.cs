@@ -11,7 +11,7 @@ using Repositories.Csv.Mapeadores;
 
 namespace Repositories;
 
-/// <summary>Base comum dos contextos: os repositórios e a reconstituição das relações em memória.</summary>
+/// Base comum dos contextos: os repositórios e a reconstituição das relações em memória.
 public abstract class ContextoDadosBase : IContextoDados
 {
     private readonly Dictionary<Type, object> _porTipo = new();
@@ -95,14 +95,14 @@ public abstract class ContextoDadosBase : IContextoDados
     }
 }
 
-/// <summary>Todos os repositórios em memória (testes).</summary>
+/// Todos os repositórios em memória (testes).
 public sealed class ContextoDadosMemoria : ContextoDadosBase
 {
     public ContextoDadosMemoria() => Inicializar();
     protected override IRepositorio<T> Criar<T>(string arquivo, IMapeadorCsv<T> mapeador) => new RepositorioMemoria<T>();
 }
 
-/// <summary>Um arquivo CSV por coleção na pasta indicada (o "banco").</summary>
+/// Um arquivo CSV por coleção na pasta indicada (o "banco").
 public sealed class ContextoDadosCsv : ContextoDadosBase
 {
     public string Pasta { get; }
@@ -118,7 +118,7 @@ public sealed class ContextoDadosCsv : ContextoDadosBase
         new RepositorioCsv<T>(Path.Combine(Pasta, arquivo + ".csv"), mapeador);
 }
 
-/// <summary>Copia os CSV de exemplo para a pasta do banco se ela ainda não existir.</summary>
+/// Copia os CSV de exemplo para a pasta do banco se ela ainda não existir.
 public static class PreparadorBanco
 {
     public static bool Preparar(string pastaDados, string pastaBanco)
@@ -131,7 +131,7 @@ public static class PreparadorBanco
     }
 }
 
-/// <summary>Validação de arquivos enviados pelo site (/Importar). Devolve o resumo e os itens aceitos.</summary>
+/// Validação de arquivos enviados pelo site (/Importar). Devolve o resumo e os itens aceitos.
 public sealed class ImportadorCsv
 {
     public static readonly IReadOnlyDictionary<string, string> Tipos = new Dictionary<string, string>

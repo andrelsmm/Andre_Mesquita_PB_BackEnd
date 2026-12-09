@@ -2,7 +2,7 @@ using Models.Enumeracoes;
 
 namespace Models.Qualidade;
 
-/// <summary>Refugo ou retrabalho informado pelo operador (UC10).</summary>
+/// Refugo ou retrabalho informado pelo operador (UC10).
 public class RegistroQualidade : EntidadeLong
 {
     public int OrdemProducaoId { get; set; }
@@ -25,7 +25,7 @@ public class RegistroQualidade : EntidadeLong
     }
 }
 
-/// <summary>Contagem informada pelo Sistema da Qualidade; convive com a automática.</summary>
+/// Contagem informada pelo Sistema da Qualidade; convive com a automática.
 public class ContagemConferida : EntidadeLong
 {
     public int OrdemProducaoId { get; set; }
@@ -39,7 +39,7 @@ public class ContagemConferida : EntidadeLong
     public int Total => QuantidadeAprovada + QuantidadeRefugada + QuantidadeRetrabalhada;
 }
 
-/// <summary>Confronto entre a contagem automática e a conferida (RF19, UC11).</summary>
+/// Confronto entre a contagem automática e a conferida (RF19, UC11).
 public class Conciliacao : EntidadeLong
 {
     public long ContagemConferidaId { get; set; }

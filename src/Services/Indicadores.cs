@@ -8,7 +8,7 @@ using Models.Operacao;
 
 namespace Services;
 
-/// <summary>UC12: Apurar indicadores de eficiência (RF15, RF18, RN08).</summary>
+/// UC12: Apurar indicadores de eficiência (RF15, RF18, RN08).
 public sealed class ServicoIndicadores : ServicoBase, IServicoIndicadores
 {
     public ServicoIndicadores(IContextoDados ctx, IRelogio relogio, OpcoesAplicacao opcoes) : base(ctx, relogio, opcoes) { }
@@ -35,7 +35,7 @@ public sealed class ServicoIndicadores : ServicoBase, IServicoIndicadores
                                  && (ordemProducaoId is null || a.OrdemProducaoId == ordemProducaoId))
             .OrderBy(a => a.IntervaloInicio).ThenBy(a => a.VersaoDados).ToList();
 
-    /// <summary>RF18: após correção retroativa, reapura a última versão de cada apuração afetada.</summary>
+    /// RF18: após correção retroativa, reapura a última versão de cada apuração afetada.
     public int ReapurarAfetadas(int maquinaId, DateTime inicio, DateTime fim)
     {
         var ultimas = Ctx.Apuracoes.Where(a => a.MaquinaId == maquinaId && a.IntervaloInicio < fim && a.IntervaloFim > inicio)
@@ -55,7 +55,7 @@ public sealed class ServicoIndicadores : ServicoBase, IServicoIndicadores
                                  && x.IntervaloFim == a.IntervaloFim && x.TurnoId == a.TurnoId
                                  && x.OrdemProducaoId == a.OrdemProducaoId);
 
-    /// <summary>Calcula a apuração sem gravá-la.</summary>
+    /// Calcula a apuração sem gravá-la.
     public ApuracaoIndicador Calcular(int maquinaId, DateTime inicio, DateTime fim, int? turnoId = null, int? ordemProducaoId = null)
     {
         Validar(fim > inicio, "O fim do intervalo deve ser posterior ao início.");
@@ -165,7 +165,7 @@ public sealed class ServicoIndicadores : ServicoBase, IServicoIndicadores
         };
     }
 
-    /// <summary>Soma apurações (usado no comparativo do UC14).</summary>
+    /// Soma apurações (usado no comparativo do UC14).
     public static ApuracaoIndicador Somar(IEnumerable<ApuracaoIndicador> partes)
     {
         var lista = partes.ToList();
@@ -184,7 +184,7 @@ public sealed class ServicoIndicadores : ServicoBase, IServicoIndicadores
     }
 }
 
-/// <summary>Aritmética de intervalos [início, fim).</summary>
+/// Aritmética de intervalos [início, fim).
 public static class Intervalos
 {
     public static List<(DateTime Inicio, DateTime Fim)> Uniao(IEnumerable<(DateTime Inicio, DateTime Fim)> itens)
