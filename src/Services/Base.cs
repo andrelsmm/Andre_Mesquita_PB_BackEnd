@@ -23,7 +23,7 @@ public abstract class ServicoBase
     protected DateTime Agora => Relogio.Agora;
 
     /// RN10: operação restrita por perfil.
-    protected Usuario ExigirPerfil(int usuarioId, params PerfilUsuario[] perfis)
+    protected Usuario ValidarPerfil(int usuarioId, params PerfilUsuario[] perfis)
     {
         var u = Ctx.Usuarios.Obter(usuarioId) ?? throw new RecursoNaoEncontradoException("Usuário", usuarioId);
         if (!u.Ativo) throw new PermissaoNegadaException($"O usuário {u.Nome} está inativo.");

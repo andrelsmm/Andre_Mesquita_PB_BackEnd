@@ -21,7 +21,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
 
     public CorrecaoRetroativa CorrigirOrdemDoPeriodo(long periodoId, int? ordemId, int usuarioId, string justificativa)
     {
-        var u = ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        var u = ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         var p = PeriodoVigente(periodoId);
         if (ordemId is int oid)
         {
@@ -37,7 +37,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
 
     public CorrecaoRetroativa CorrigirTurnoDoPeriodo(long periodoId, int? turnoId, int usuarioId, string justificativa)
     {
-        var u = ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        var u = ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         var p = PeriodoVigente(periodoId);
         if (turnoId is int tid) Exigir(Ctx.Turnos, tid, "Turno");
         Validar(p.TurnoId != turnoId, "O período já está atribuído a esse turno.");
@@ -48,7 +48,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
     /// UC09 A3: lançamento manual de intervalo sem coleta, sem lacuna nem sobreposição (RN01, E1).
     public CorrecaoRetroativa LancarManual(int maquinaId, DateTime inicio, DateTime fim, EstadoMaquina estado, int usuarioId, string justificativa)
     {
-        var u = ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        var u = ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         Exigir(Ctx.Maquinas, maquinaId, "Máquina");
         Validar(fim > inicio, "O fim deve ser posterior ao início.");
         Validar(fim <= Agora, "Não é possível lançar intervalo futuro.");
@@ -72,7 +72,7 @@ public sealed class ServicoCorrecoes : ServicoBase, IServicoCorrecoes
     /// RN09: o PCP libera a correção pendente em período encerrado, e ela é aplicada.
     public CorrecaoRetroativa LiberarPeriodoEncerrado(long correcaoId, int usuarioPcpId)
     {
-        ExigirPerfil(usuarioPcpId, PerfilUsuario.Pcp);
+        ValidarPerfil(usuarioPcpId, PerfilUsuario.Pcp);
         var c = Exigir(Ctx.Correcoes, correcaoId, "Correção");
         c.LiberarPorPcp(usuarioPcpId);
         Ctx.Correcoes.Salvar(c);

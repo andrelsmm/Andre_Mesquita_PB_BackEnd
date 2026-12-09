@@ -11,7 +11,7 @@ public sealed class ServicoQualidade : ServicoBase, IServicoQualidade
 
     public RegistroQualidade Registrar(int ordemId, TipoRegistroQualidade tipo, int quantidade, string motivo, int usuarioId)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao);
+        ValidarPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao);
         var ordem = Exigir(Ctx.Ordens, ordemId, "Ordem de produção");
         Validar(ordem.Situacao is SituacaoOrdem.EmExecucao or SituacaoOrdem.Encerrada,
             $"A ordem {ordem.Numero} não foi aberta: refugo e retrabalho se vinculam à ordem em andamento.");

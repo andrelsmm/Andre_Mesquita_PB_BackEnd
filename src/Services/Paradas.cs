@@ -36,7 +36,7 @@ public sealed class ServicoParadas : ServicoBase, IServicoParadas
     /// UC04: o operador (ou o líder) classifica a parada; microparadas agrupadas são classificadas em conjunto (A1).
     public Apontamento Classificar(long periodoParadaId, int causaId, int usuarioId, string? observacao = null)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao);
+        ValidarPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao);
         var parada = ObterParada(periodoParadaId);
         Validar(!parada.Planejada && !parada.ForaDeTurno, "Parada planejada não exige classificação.");
         var vigente = ApontamentosVigentes();
@@ -60,7 +60,7 @@ public sealed class ServicoParadas : ServicoBase, IServicoParadas
     /// UC05: só o líder reclassifica; a versão anterior fica, não vigente (RN03).
     public Apontamento Reclassificar(long periodoParadaId, int causaId, int usuarioId, string? observacao = null)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao);
+        ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao);
         var parada = ObterParada(periodoParadaId);
         var atual = ApontamentoVigente(parada.Id)
                     ?? throw new Models.RegraDeNegocioException("A parada ainda não foi classificada (use a classificação, UC04).");

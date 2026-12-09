@@ -15,7 +15,7 @@ public sealed class ServicoCadastros : ServicoBase, IServicoCadastros
 
     public T Salvar<T>(T entidade, int usuarioId) where T : class, IEntidade
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Pcp);
+        ValidarPerfil(usuarioId, PerfilUsuario.Pcp);
         ValidarCadastro(entidade);
         var repo = Ctx.Repositorio<T>();
         var novo = entidade.Chave == 0 || repo.Obter(entidade.Chave) is null;

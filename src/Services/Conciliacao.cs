@@ -31,7 +31,7 @@ public sealed class ServicoConciliacao : ServicoBase, IServicoConciliacao
 
     public Conciliacao Tratar(long conciliacaoId, int usuarioId, string causa)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         var c = Exigir(Ctx.Conciliacoes, conciliacaoId, "Conciliação");
         c.Tratar(usuarioId, causa);
         Ctx.Conciliacoes.Salvar(c);

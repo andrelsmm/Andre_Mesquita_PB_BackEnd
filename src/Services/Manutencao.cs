@@ -12,7 +12,7 @@ public sealed class ServicoManutencao : ServicoBase, IServicoManutencao
 
     public ChamadoManutencao AbrirChamado(int maquinaId, long? periodoParadaId, string sintoma, int criticidade, int usuarioId)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao);
+        ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao);
         var maquina = Exigir(Ctx.Maquinas, maquinaId, "Máquina");
         Validar(!string.IsNullOrWhiteSpace(sintoma), "Descreva o sintoma.");
         Validar(criticidade is >= 1 and <= 5, "A criticidade vai de 1 a 5.");
@@ -39,7 +39,7 @@ public sealed class ServicoManutencao : ServicoBase, IServicoManutencao
 
     public Intervencao RegistrarAtendimento(int chamadoId, int usuarioId, string diagnostico, string acao, string? pecas)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Manutencao);
+        ValidarPerfil(usuarioId, PerfilUsuario.Manutencao);
         var c = Exigir(Ctx.Chamados, chamadoId, "Chamado");
         var agora = Agora;
         var inicio = c.Situacao == SituacaoChamado.Aberto ? agora : Ctx.Intervencoes
@@ -54,7 +54,7 @@ public sealed class ServicoManutencao : ServicoBase, IServicoManutencao
 
     public ChamadoManutencao Encerrar(int chamadoId, int usuarioId)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Manutencao, PerfilUsuario.LiderProducao);
+        ValidarPerfil(usuarioId, PerfilUsuario.Manutencao, PerfilUsuario.LiderProducao);
         var c = Exigir(Ctx.Chamados, chamadoId, "Chamado");
         Validar(Ctx.Intervencoes.Any(i => i.ChamadoManutencaoId == chamadoId),
             "Registre ao menos uma intervenção antes de encerrar o chamado (UC07).");

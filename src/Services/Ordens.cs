@@ -39,7 +39,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
     /// Abre a ordem; a que estava em execução na linha é encerrada automaticamente.
     public ResultadoAbertura Abrir(int ordemId, int usuarioId)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        ValidarPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         var ordem = Exigir(Ctx.Ordens, ordemId, "Ordem de produção");
         var linha = Exigir(Ctx.Linhas, ordem.LinhaId, "Linha");
         Validar(linha.Ativa, $"A linha {linha.Codigo} está desativada.");
@@ -62,7 +62,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
     /// Encerra a ordem e marca o apontamento consolidado como enviado ao ERP (integração simulada).
     public OrdemProducao Encerrar(int ordemId, int usuarioId)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        ValidarPerfil(usuarioId, PerfilUsuario.Operador, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         var ordem = Exigir(Ctx.Ordens, ordemId, "Ordem de produção");
         ordem.Encerrar(Agora);
         ordem.EnviadaAoErp = true;
@@ -72,7 +72,7 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
 
     public OrdemProducao Cancelar(int ordemId, int usuarioId)
     {
-        ExigirPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
+        ValidarPerfil(usuarioId, PerfilUsuario.LiderProducao, PerfilUsuario.Pcp);
         var ordem = Exigir(Ctx.Ordens, ordemId, "Ordem de produção");
         ordem.Cancelar();
         Ctx.Ordens.Salvar(ordem);
