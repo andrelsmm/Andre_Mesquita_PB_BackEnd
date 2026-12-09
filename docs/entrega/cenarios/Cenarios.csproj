@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Executa os cenários da seção de acompanhamento dinâmico contra o código real e imprime
+       o estado dos objetos em memória depois de cada passo (fonte dos diagramas de objetos). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\testes\Testes\Cenario.cs" Link="Cenario.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Models\Models.csproj" />
+    <ProjectReference Include="..\..\..\src\Interfaces\Interfaces.csproj" />
+    <ProjectReference Include="..\..\..\src\Repositories\Repositories.csproj" />
+    <ProjectReference Include="..\..\..\src\Services\Services.csproj" />
+  </ItemGroup>
+</Project>

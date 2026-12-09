@@ -1,0 +1,30 @@
+@startuml apr_seq_parada
+!include _slide.iuml
+actor "Operador" as OP
+boundary ":ParadasModel" as PG
+control ":ServicoParadas" as SP
+entity "a1:Apontamento" as A1
+entity "c:ChamadoManutencao" as C
+database ":IContextoDados" as CTX
+
+OP -> PG : Classificar(parada, causa)
+activate PG
+PG -> SP : Classificar(paradaId, causaId, ...)
+activate SP
+SP -> SP : ExigirPerfil(Operador, Líder)
+create A1
+SP -> A1 : «create» Classificar(...)
+SP -> CTX : Apontamentos.Adicionar(a1)
+SP -> SP : AbrirChamadoSeNecessario(...)
+activate SP #B4C7E7
+opt falha de equipamento, sem chamado aberto
+  create C
+  SP -> C : «create» Aberto
+  SP -> CTX : Chamados e Notificacoes.Adicionar
+end
+deactivate SP
+SP --> PG : a1
+deactivate SP
+PG --> OP : mensagem de sucesso
+deactivate PG
+@enduml

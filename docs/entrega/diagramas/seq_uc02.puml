@@ -1,0 +1,40 @@
+@startuml seq_uc02
+!include _estilo.iuml
+title UC02 — Acompanhar a produção em tempo real
+
+actor "Líder de Produção" as LP
+boundary ":IndexModel" as PG
+control ":ServicoMonitoramento" as SM
+database "ctx:IContextoDados" as CTX
+entity "d:DispositivoColeta" as D
+entity "linha:Linha" as L
+
+LP -> PG : GET / (painel)
+activate PG
+PG -> SM : VisaoGeral()
+activate SM
+loop para cada linha ativa e cada máquina ativa (VisaoDaLinha)
+  SM -> SM : Situacao(maquinaId)
+  activate SM #B4C7E7
+  SM -> CTX : período vigente mais recente da máquina
+  SM -> SM : OrdemEmExecucaoNaLinha(linhaId)
+  opt há ordem em execução
+    SM -> CTX : períodos de produção da ordem; tempo de ciclo vigente
+    SM -> SM : ritmo = peças ÷ horas; esperado = 3600 ÷ segundosPorPeca
+  end
+  alt todos os dispositivos da máquina em silêncio
+    SM -> D : EmSilencio(agora)
+    SM -> SM : motivo = "Sem coleta (UC01 E2)"
+  else período atual é parada não planejada aberta
+    SM -> L : EhParadaProlongada(agora − inicio)
+    SM -> SM : motivo = "Parada prolongada" ou "Parada não planejada"
+  else ritmo < 0,8 × esperado
+    SM -> SM : motivo = "Ritmo abaixo do esperado"
+  end
+  deactivate SM
+end
+SM --> PG : PainelMaquina[] (estado, ordem, quantidade, ritmo, ExigeAtencao, motivo)
+deactivate SM
+PG --> LP : painel com as máquinas em destaque
+deactivate PG
+@enduml

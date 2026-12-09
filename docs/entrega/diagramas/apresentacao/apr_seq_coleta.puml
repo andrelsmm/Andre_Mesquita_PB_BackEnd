@@ -1,0 +1,28 @@
+@startuml apr_seq_coleta
+!include _slide.iuml
+actor "Dispositivo\nde Coleta" as DCO
+boundary ":ColetaController" as API
+control ":ServicoColeta" as SC
+database ":IContextoDados" as CTX
+
+DCO -> API : POST /api/coleta/{id}/eventos
+activate API
+API -> SC : ReceberLote(dispositivoId, lote)
+activate SC
+loop cada evento do lote
+  alt sequência já recebida (RN06)
+    SC -> SC : descarta como duplicado
+  else senão
+    SC -> CTX : Eventos.Adicionar(e)
+  end
+end
+SC -> SC : ReconstruirLinhaDoTempo(maquinaId)
+activate SC #B4C7E7
+SC -> SC : DerivarPeriodos(eventos)
+SC -> CTX : Periodos.Adicionar(nova versão)
+deactivate SC
+SC --> API : ResultadoLote(incorporados, duplicados)
+deactivate SC
+API --> DCO : 200 OK
+deactivate API
+@enduml

@@ -1,0 +1,34 @@
+@startuml com_uc04
+!include _estilo.iuml
+title UC04 — Classificar parada (diagrama de comunicação)
+skinparam nodesep 60
+skinparam ranksep 110
+
+actor "Operador" as OP
+rectangle "<u>:ParadasModel</u>" as PG
+rectangle "<u>:ServicoParadas</u>" as SP
+rectangle "<u>ctx:IContextoDados</u>" as CTX
+rectangle "<u>Apontamento</u>\n«classe»" as AP
+rectangle "<u>a1:Apontamento</u>" as A1
+rectangle "<u>causa:CausaParada</u>" as CAU
+
+OP -right- PG : "1: POST Classificar(id, causaId, observacao) →"
+PG -right- SP : "1.1: Classificar(periodoParadaId, causaId,\lusuarioId, observacao) →\l"
+SP -down- CTX : "1.1.2.1.1: Periodos.Obter(id) ↓\l1.1.4: Causas.Obter(causaId) ↓\l1.1.6: Apontamentos.Adicionar(a1) ↓\l1.1.8 *[microparada irmã sem apontamento]:\l      Apontamentos.Adicionar(...) ↓\l1.1.9.2 [falha e abre chamado]:\l      Chamados.Adicionar / Notificacoes.Adicionar ↓\l"
+SP -down- AP : "1.1.5: Classificar(parada.Id, causa, usuarioId,\l      agora, observacao) ↓\l1.1.7 *[microparada irmã sem apontamento]:\l      Classificar(irma.Id, causa, ...) ↓\l"
+AP -down- A1 : "1.1.5.2: «create» ↓"
+SP -down- CAU : "1.1.9.1: Categoria, AbreChamadoAutomatico ↓"
+AP -right- AP
+note bottom of AP
+  1.1.5.1: Validar(causa, observacao)
+end note
+SP -up- SP
+note top of SP
+  <b>mensagens a si mesmo</b>
+  1.1.1: ExigirPerfil(usuarioId, Operador, LiderProducao)
+  1.1.2: ObterParada(periodoParadaId)
+  1.1.2.1: PeriodoVigente(periodoParadaId)
+  1.1.3: ApontamentosVigentes()
+  1.1.9: AbrirChamadoSeNecessario(parada, causa)  «público»
+end note
+@enduml

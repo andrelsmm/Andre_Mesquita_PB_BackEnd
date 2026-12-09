@@ -1,0 +1,55 @@
+@startuml seq_uc11
+!include _estilo.iuml
+title UC11 — Conciliar contagem automática e conferida
+
+actor "«sistema»\nSistema da Qualidade" as QUA
+boundary ":ConciliacoesController" as API
+control ":ServicoConciliacao" as SC
+database "ctx:IContextoDados" as CTX
+entity "Conciliacao" as CON
+actor "Líder de Produção" as LP
+boundary ":ConciliacoesModel" as PG
+
+QUA -> API : POST /api/conciliacoes\n(ordem, intervalo, aprovada, refugada, retrabalhada, tolerância?)
+activate API
+API -> SC : Conciliar(contagem, toleranciaPercentual)
+activate SC
+SC -> CTX : Ordens.Obter(contagem.OrdemProducaoId)
+note right : E1: ordem inexistente → 404
+SC -> SC : Validar(PeriodoFim > PeriodoInicio; quantidades >= 0)
+note right : E3 → 422
+SC -> CTX : ContagensConferidas.Adicionar(contagem: RecebidaEm = agora)
+SC -> CTX : PeriodosProducao vigentes da ordem que começam no intervalo
+CTX --> SC : soma de QuantidadeProduzida = automatica
+SC -> CON : «static» Comparar(contagem, automatica, tolerancia ?? 2%)
+activate CON
+create entity "c:Conciliacao" as C
+CON -> C : «create»
+alt |DiferencaRelativa| x 100 <= tolerancia\nou (automatica == 0 e conferida == 0)
+  CON -> C : Situacao = Conciliada
+else senão
+  CON -> C : Situacao = Divergente
+end
+CON --> SC : c
+deactivate CON
+SC -> CTX : Conciliacoes.Adicionar(c)
+SC --> API : c
+deactivate SC
+API --> QUA : 200 OK (situação e diferenças)
+deactivate API
+
+== A2: tratamento da divergência ==
+LP -> PG : POST Conciliacoes?handler=Tratar (id, causa)
+activate PG
+PG -> SC : Tratar(conciliacaoId, usuarioId, causa)
+activate SC
+SC -> SC : ExigirPerfil(usuarioId, LiderProducao, Pcp)
+SC -> CTX : Conciliacoes.Obter(conciliacaoId)
+SC -> C : Tratar(usuarioId, causa)
+note right of C : guardas: Situacao == Divergente;\ncausa preenchida → Tratada
+SC -> CTX : Conciliacoes.Salvar(c)
+SC --> PG : c
+deactivate SC
+PG --> LP : "divergência tratada"
+deactivate PG
+@enduml

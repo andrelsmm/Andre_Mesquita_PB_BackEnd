@@ -1,0 +1,148 @@
+@startuml cls_qma
+!include _estilo.iuml
+title Diagrama de classes — Qualidade, Manutencao e Analise (modelo implementado)
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 55
+
+package "Operacao / Cadastro / Calendario" as Ext {
+  class OrdemProducao
+  class Maquina
+  class Usuario
+  class Turno
+  class PeriodoParada
+}
+
+package Qualidade {
+  class RegistroQualidade {
+    +Id : long
+    +OrdemProducaoId : int
+    +UsuarioId : int
+    +Instante : DateTime
+    +Tipo : TipoRegistroQualidade
+    +Quantidade : int
+    +Motivo : string
+    --
+    +{static} Registrar(ordemId, tipo, quantidade, motivo, usuarioId, instante) : RegistroQualidade
+  }
+  class ContagemConferida {
+    +Id : long
+    +OrdemProducaoId : int
+    +PeriodoInicio : DateTime
+    +PeriodoFim : DateTime
+    +QuantidadeAprovada : int
+    +QuantidadeRefugada : int
+    +QuantidadeRetrabalhada : int
+    +RecebidaEm : DateTime
+    +/Total : int
+  }
+  class Conciliacao {
+    +Id : long
+    +ContagemConferidaId : long
+    +TratadaPorUsuarioId : int?
+    +QuantidadeAutomatica : int
+    +QuantidadeConferida : int
+    +ToleranciaPercentual : decimal
+    +Situacao : SituacaoConciliacao
+    +CausaDivergencia : string?
+    +/DiferencaAbsoluta : int
+    +/DiferencaRelativa : decimal
+    --
+    +{static} Comparar(conferida, automatica : int, tolerancia : decimal) : Conciliacao
+    +Tratar(usuarioId : int, causa : string)
+  }
+}
+
+package Manutencao {
+  class ChamadoManutencao {
+    +Id : int
+    +MaquinaId : int
+    +PeriodoParadaId : long?
+    +Numero : string
+    +Abertura : DateTime
+    +Encerramento : DateTime?
+    +Sintoma : string
+    +Criticidade : int
+    +Situacao : SituacaoChamado
+    +AberturaAutomatica : bool
+    +/TempoAtendimento : TimeSpan?
+    +/EmAberto : bool
+    --
+    +IniciarAtendimento(instante : DateTime)
+    +Encerrar(instante : DateTime)
+  }
+  class Intervencao {
+    +Id : int
+    +ChamadoManutencaoId : int
+    +UsuarioId : int
+    +Inicio : DateTime
+    +Fim : DateTime?
+    +Diagnostico : string
+    +AcaoRealizada : string
+    +PecasSubstituidas : string?
+    --
+    +{static} Registrar(chamado, usuarioId, diagnostico, acao, pecas, inicio, fim) : Intervencao
+  }
+}
+
+package Analise {
+  class ApuracaoIndicador {
+    +Id : long
+    +MaquinaId : int
+    +TurnoId : int?
+    +OrdemProducaoId : int?
+    +IntervaloInicio : DateTime
+    +IntervaloFim : DateTime
+    +TempoProgramado : TimeSpan
+    +TempoProduzindo : TimeSpan
+    +TempoPreparacao : TimeSpan
+    +TempoParadaNaoPlanejada : TimeSpan
+    +QuantidadeProduzida : int
+    +QuantidadeAprovada : int
+    +QuantidadeEsperada : int
+    +Provisoria : bool
+    +DesempenhoIncompleto : bool
+    +Ressalva : string?
+    +VersaoDados : int
+    +ApuradaEm : DateTime
+    +/Disponibilidade : decimal
+    +/Desempenho : decimal?
+    +/Qualidade : decimal
+    +/EficienciaGlobal : decimal?
+    --
+    -{static} Limitar(v : decimal) : decimal
+  }
+  class Notificacao {
+    +Id : long
+    +PeriodoParadaId : long?
+    +ChamadoManutencaoId : int?
+    +Assunto : string
+    +Mensagem : string
+    +Destinatario : string
+    +CriadaEm : DateTime
+    +EntregueEm : DateTime?
+    +Tentativas : int
+    +Situacao : SituacaoNotificacao
+    --
+    +MarcarEntregue(instante : DateTime)
+    +RegistrarFalha()
+  }
+}
+
+OrdemProducao "1" *-- "0..*" RegistroQualidade : acumula
+RegistroQualidade "0..*" --> "1" Usuario : informado por
+OrdemProducao "1" -- "0..*" ContagemConferida : é conferida por
+ContagemConferida "1" *-- "0..1" Conciliacao : resulta em
+Conciliacao "0..*" --> "0..1" Usuario : tratada por
+PeriodoParada "0..1" -- "0..1" ChamadoManutencao : dá origem a
+ChamadoManutencao "0..*" --> "1" Maquina : refere-se a
+ChamadoManutencao "1" *-- "0..*" Intervencao : é atendido por
+Intervencao "0..*" --> "1" Usuario : executada por
+ApuracaoIndicador "0..*" --> "1" Maquina : apura
+ApuracaoIndicador "0..*" --> "0..1" Turno : recorta por
+ApuracaoIndicador "0..*" --> "0..1" OrdemProducao : recorta por
+Notificacao "0..*" --> "0..1" PeriodoParada : avisa sobre
+Notificacao "0..*" --> "0..1" ChamadoManutencao : avisa sobre
+@enduml

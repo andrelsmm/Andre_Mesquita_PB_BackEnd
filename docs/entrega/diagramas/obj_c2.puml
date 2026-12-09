@@ -1,0 +1,76 @@
+@startuml obj_c2
+!include _estilo.iuml
+title Cenário C2 (UC08) — ordens da linha L1 a cada passo
+skinparam nodesep 30
+skinparam ranksep 40
+
+package "① 15:00 — operadora abre OP-1" as F1 {
+  object "op1 : OrdemProducao" as a1 {
+    Numero = OP-1
+    Situacao = <color:#C00000><b>EmExecucao</b></color>
+    Abertura = <color:#C00000><b>04/12 15:00</b></color>
+    Encerramento = null
+    EnviadaAoErp = false
+  }
+  object "op2 : OrdemProducao" as a2 {
+    Numero = OP-2
+    Situacao = Liberada
+    Abertura = null
+    Encerramento = null
+    EnviadaAoErp = false
+  }
+}
+
+package "② 17:00 — operadora abre OP-2" as F2 {
+  object "op1 : OrdemProducao" as b1 {
+    Numero = OP-1
+    Situacao = <color:#C00000><b>Encerrada</b></color>
+    Abertura = 04/12 15:00
+    Encerramento = <color:#C00000><b>04/12 17:00</b></color>
+    EnviadaAoErp = <color:#C00000><b>true</b></color>
+  }
+  object "op2 : OrdemProducao" as b2 {
+    Numero = OP-2
+    Situacao = <color:#C00000><b>EmExecucao</b></color>
+    Abertura = <color:#C00000><b>04/12 17:00</b></color>
+    Encerramento = null
+    EnviadaAoErp = false
+  }
+}
+
+package "④ líder cancela OP-2" as F4 {
+  object "op1 : OrdemProducao" as d1 {
+    Numero = OP-1
+    Situacao = Encerrada
+    Abertura = 04/12 15:00
+    Encerramento = 04/12 17:00
+    EnviadaAoErp = true
+  }
+  object "op2 : OrdemProducao" as d2 {
+    Numero = OP-2
+    Situacao = <color:#C00000><b>Cancelada</b></color>
+    Abertura = 04/12 17:00
+    Encerramento = null
+    EnviadaAoErp = false
+  }
+}
+
+a1 -[hidden]down- a2
+b1 -[hidden]down- b2
+d1 -[hidden]down- d2
+
+note as N3
+  <b>③ recusas — nenhum objeto muda</b>
+  • técnico de manutenção abre OP-1 →
+    <i>PermissaoNegadaException</i> (403): exige
+    Operador, LiderProducao ou Pcp.
+  • operadora reabre OP-1 →
+    <i>RegraDeNegocioException</i> (422):
+    "A ordem OP-1 não está liberada
+    (situação: Encerrada)".
+    OP-2 continua EmExecucao (teste 40).
+  • líder cancela OP-1 → 422:
+    "A ordem OP-1 já foi encerrada."
+end note
+a2 .. N3
+@enduml

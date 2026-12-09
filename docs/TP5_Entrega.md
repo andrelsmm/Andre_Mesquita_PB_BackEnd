@@ -4,7 +4,7 @@
 **Disciplina:** Projeto de Bloco: Desenvolvimento Back-End (Infnet) · **Aluno:** André Mesquita
 **Fase do RUP:** Construção, última iteração
 **Entrega:** aplicação ASP.NET Core (.NET 8, C# 12) com interface em Razor Pages, API REST em `/api` e persistência em arquivos CSV.
-**Resultado:** os 18 casos de uso do TP2 implementados e acessíveis por tela e por API. Os 23 requisitos do TP1 estão ligados a código, e 22 deles também a testes. São 39 testes automatizados, todos aprovados, e o build sai com 0 avisos, que o projeto trata como erro.
+**Resultado:** os 18 casos de uso do TP2 implementados e acessíveis por tela e por API. Os 23 requisitos do TP1 estão ligados a código, e 22 deles também a testes. São 42 testes automatizados, todos aprovados, e o build sai com 0 avisos, que o projeto trata como erro.
 
 O TP4 especificou e implementou os 7 casos de uso detalhados. O TP5 implementa os componentes restantes e fecha a rastreabilidade de ponta a ponta, do requisito ao teste. A documentação completa do sistema está em [Documentacao.md](Documentacao.md).
 
@@ -26,7 +26,7 @@ O TP4 especificou e implementou os 7 casos de uso detalhados. O TP5 implementa o
 | TP2 | Quem usa, o que faz e com que regras? | 9 atores, UC01 a UC18, 7 casos detalhados, RN01 a RN10 e 6 questões em aberto | TP2 (PDF) |
 | TP3 | Que classes e dados sustentam os casos de uso? Como ler e gravar CSV? | 24 classes em 6 pacotes, dicionário de dados, 37 relacionamentos e a camada CSV em C# | TP3 (PDF); código em `src/Repositories` |
 | TP4 | O que muda com o cliente e como os casos de uso viram métodos? | 16 mudanças, 7 casos de uso v2, sequência, comunicação, cabeçalhos e métodos | [TP4_Projeto.md](TP4_Projeto.md) |
-| TP5 | O sistema inteiro funciona? | 18 casos de uso com tela e API, CSV como banco e 39 testes | este documento |
+| TP5 | O sistema inteiro funciona? | 18 casos de uso com tela e API, CSV como banco e 42 testes | este documento |
 
 ---
 
@@ -37,7 +37,7 @@ Pré-requisito: .NET SDK 8 ou mais recente. O projeto usa `RollForward=Major`, e
 ```powershell
 dotnet build IntelliLine.sln          # 0 avisos, 0 erros
 dotnet run --project src/Web          # http://localhost:5151
-dotnet run --project testes/Testes    # 39 testes
+dotnet run --project testes/Testes    # 42 testes
 ```
 
 * **Primeira execução.** Os exemplos de `dados/*.csv` são copiados para `dados/banco/`. Em seguida a linha do tempo de cada máquina é reconstruída a partir dos eventos, e um roteiro de uso roda pelos próprios serviços: apontamentos, um chamado atendido, refugo, conciliações e apurações. O roteiro está em `src/Web/Demonstracao.cs`.
@@ -97,8 +97,8 @@ Cada requisito do TP1 aparece com o caso de uso do TP2, as classes do TP3, o mé
 | RF06 | Classificar o motivo pela lista de causas | UC04 | Apontamento, CausaParada | `ServicoParadas.Classificar` | Paradas / `POST /api/paradas/{id}/classificacao` | 19, 20 |
 | RF07 | Agrupar paradas curtas para classificar em conjunto | UC01 A3, UC04 A1 | PeriodoParada | `ServicoColeta.MarcarMicroparadas` | Paradas | 17 |
 | RF08 | Líder reclassifica, preservando o anterior e o autor | UC05 | Apontamento | `ServicoParadas.Reclassificar` | Paradas / `PUT /api/paradas/{id}/classificacao` | 22 |
-| RF09 | Chamado à manutenção em falha de equipamento | UC06, UC07 | ChamadoManutencao, Notificacao | `ServicoParadas.AbrirChamadoSeNecessario`, `ServicoManutencao.AbrirChamado` | Manutenção / `POST /api/chamados` | 21, 30 |
-| RF10 | Abrir e encerrar a ordem de produção | UC08 | OrdemProducao | `ServicoOrdens.Abrir`, `Encerrar` | Ordens / `POST /api/ordens/{id}/abertura` | 23, 24 |
+| RF09 | Chamado à manutenção em falha de equipamento | UC06, UC07 | ChamadoManutencao, Notificacao | `ServicoParadas.AbrirChamadoSeNecessario`, `ServicoManutencao.AbrirChamado` | Manutenção / `POST /api/chamados` | 21, 30, 41, 42 |
+| RF10 | Abrir e encerrar a ordem de produção | UC08 | OrdemProducao | `ServicoOrdens.Abrir`, `Encerrar` | Ordens / `POST /api/ordens/{id}/abertura` | 23, 24, 40 |
 | RF11 | Atribuir produção e paradas à ordem e ao turno | UC01, UC08 | PeriodoMaquina, Turno | `ServicoColeta.AplicarVersionamento`, `Turno.DiaDoTurno` | Coleta (linha do tempo) | 24, 28 |
 | RF12 | Corrigir depois a ordem ou o turno de um período | UC09 | CorrecaoRetroativa, PeriodoMaquina | `ServicoCorrecoes.CorrigirOrdemDoPeriodo`, `LancarManual` | Correções / `POST /api/correcoes/periodos/{id}/ordem` | 31, 32, 33 |
 | RF13 | Registrar refugo e retrabalho com motivo | UC10 | RegistroQualidade | `ServicoQualidade.Registrar` | Ordens / `POST /api/ordens/{id}/registros-qualidade` | 34 |
@@ -111,7 +111,7 @@ Cada requisito do TP1 aparece com o caso de uso do TP2, as classes do TP3, o mé
 | RF20 | Manter o calendário de produção | UC15 | Turno, ParadaProgramada | `ServicoCadastros.Salvar<T>` | Cadastros / `POST /api/cadastros/turnos` | 28, 37 |
 | RF21 | Manter os cadastros de produção | UC16 | Linha, Maquina, Produto, TempoCiclo, CausaParada | `ServicoCadastros.Salvar<T>`, `ImportadorCsv.Validar` | Cadastros, Importar CSV / `POST /api/cadastros/{tipo}` | 1 a 6, 37 |
 | RF22 | Relatórios por período, exportáveis | UC17 | (consulta) | `ServicoRelatorios.Exportar` | Relatórios / `GET /api/relatorios/{tipo}` | 38 |
-| RF23 | Histórico de paradas e intervenções por equipamento | UC07, UC18 | ChamadoManutencao, Intervencao | `ServicoRelatorios.HistoricoDoEquipamento` | Manutenção / `GET /api/maquinas/{id}/historico` | 30, 39 |
+| RF23 | Histórico de paradas e intervenções por equipamento | UC07, UC18 | ChamadoManutencao, Intervencao | `ServicoRelatorios.HistoricoDoEquipamento` | Manutenção / `GET /api/maquinas/{id}/historico` | 30, 39, 41 |
 
 **Premissas do TP1 no código:**
 
@@ -197,7 +197,7 @@ A troca continua barata. Uma classe `ContextoDadosEf` que implemente `IContextoD
 
 ## 7. Testes
 
-São 39 testes, todos aprovados, em `testes/Testes/Program.cs`. Rodam sobre o contexto em memória, com relógio fixo. Os testes 7 e 8 usam o contexto CSV de verdade, em uma pasta temporária.
+São 42 testes, todos aprovados, em `testes/Testes/Program.cs`. Rodam sobre o contexto em memória, com relógio fixo. Os testes 7 e 8 usam o contexto CSV de verdade, em uma pasta temporária.
 
 | # | O que comprova | # | O que comprova |
 |---|---|---|---|
@@ -220,7 +220,9 @@ São 39 testes, todos aprovados, em `testes/Testes/Program.cs`. Rodam sobre o co
 | 17 | RN02: microparadas marcadas e agrupadas | 37 | UC15/UC16: perfil PCP, código único, vigência |
 | 18 | RN05/RN03: evento atrasado gera versão | 38 | UC17: relatório CSV com BOM e cabeçalho |
 | 19 | UC04/RN10: operador classifica, gerência não | 39 | UC18: histórico com intervalo entre falhas |
-| 20 | UC04: observação obrigatória e causa inativa | | |
+| 20 | UC04: observação obrigatória e causa inativa | 40 | UC08 E3: ordem não liberada é recusada sem encerrar a que está em execução |
+| | | 41 | UC07: intervenção recusada não muda a situação do chamado |
+| | | 42 | UC06 E1: notificação falha, é reenviada e, entregue, não volta a falhar |
 
 O teste 26 é o mais completo e confere cada indicador com a conta feita à mão:
 
@@ -228,6 +230,8 @@ O teste 26 é o mais completo e confere cada indicador com a conta feita à mão
 * **Desempenho.** A 30 s por peça, 450 min comportam 900 peças. Foram produzidas 800: P = 800 ÷ 900 = 88,89%.
 * **Qualidade.** Refugo de 20 peças, então 780 aprovadas: Q = 780 ÷ 800 = 97,5%.
 * **OEE.** 0,9375 × 0,8889 × 0,975 = 81,25%.
+
+Os testes 40 a 42 entraram na entrega final. Saíram do acompanhamento das máquinas de estado de `OrdemProducao`, `ChamadoManutencao` e `Notificacao`: quando uma guarda falha, o objeto precisa ficar no estado em que estava. Três métodos não cumpriam isso. Cada teste reproduz um desses defeitos e comprova a correção. A análise completa está na entrega consolidada, em [entrega/](entrega/).
 
 ---
 

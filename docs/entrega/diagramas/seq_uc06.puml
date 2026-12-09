@@ -1,0 +1,75 @@
+@startuml seq_uc06
+!include _estilo.iuml
+title UC06 — Abrir chamado de manutenção
+
+actor "«sistema»\nServiço de Notificação" as NOT
+boundary ":ManutencaoController" as API
+actor "Líder de Produção" as LP
+boundary ":ManutencaoModel" as PG
+control ":ServicoManutencao" as SM
+control ":ServicoParadas" as SP
+database "ctx:IContextoDados" as CTX
+
+== Fluxo principal: abertura pelo líder ==
+LP -> PG : POST Manutencao?handler=Abrir\n(maquina, paradaId, sintoma, criticidade)
+activate PG
+PG -> SM : AbrirChamado(maquinaId, periodoParadaId, sintoma, criticidade, usuarioId)
+activate SM
+SM -> SM : ExigirPerfil(usuarioId, LiderProducao)
+note right : E3: outro perfil → 403
+SM -> CTX : Maquinas.Obter(maquinaId)
+SM -> SM : Validar(sintoma preenchido; 1 <= criticidade <= 5)
+opt periodoParadaId informado
+  SM -> SM : PeriodoVigente(pid)
+  SM -> SM : Validar(parada.MaquinaId == maquinaId)
+end
+SM -> CTX : Chamados: aberto para a máquina?
+CTX --> SM : aberto
+alt aberto != null  (A1: chamado já aberto)
+  SM --> PG : aberto (nenhum chamado novo)
+else senão
+  create entity "c:ChamadoManutencao" as C
+  SM -> C : «create» Situacao = Aberto, Abertura = agora
+  SM -> CTX : Chamados.Adicionar(c)
+  SM -> C : Numero = "CH-" + Id (5 dígitos)
+  SM -> CTX : Chamados.Salvar(c)
+  create entity "n:Notificacao" as N
+  SM -> N : «create» Destinatario = "manutencao", Pendente
+  SM -> CTX : Notificacoes.Adicionar(n)
+  SM --> PG : c
+end
+deactivate SM
+PG --> LP : redireciona (PRG) com o número do chamado
+deactivate PG
+
+== A2: abertura automática, chamada pelo UC04 ==
+activate SP
+SP -> SP : AbrirChamadoSeNecessario(parada, causa)
+alt causa não é FalhaEquipamento ou não abre chamado
+  SP -> SP : return null
+else existe chamado aberto para a máquina  (A1)
+  SP -> SP : return aberto
+else senão
+  SP -> CTX : Chamados.Adicionar(c: Criticidade = 3,\nSintoma = causa.Descricao, AberturaAutomatica = true)
+  SP -> CTX : Notificacoes.Adicionar(n: "manutencao")
+end
+deactivate SP
+
+== E1: retorno do Serviço de Notificação ==
+NOT -> API : POST /api/notificacoes/{id}/entrega?sucesso=
+activate API
+API -> SM : EntregarNotificacao(notificacaoId, sucesso)
+activate SM
+SM -> CTX : Notificacoes.Obter(id)
+alt sucesso
+  SM -> N : MarcarEntregue(agora)
+else falha
+  SM -> N : RegistrarFalha()
+  note right : o chamado continua aberto;\nTentativas + 1, nova tentativa depois
+end
+SM -> CTX : Notificacoes.Salvar(n)
+SM --> API : n
+deactivate SM
+API --> NOT : 200 OK
+deactivate API
+@enduml

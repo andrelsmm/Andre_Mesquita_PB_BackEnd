@@ -1,0 +1,75 @@
+@startuml seq_uc01
+!include _estilo.iuml
+title UC01 — Coletar eventos do chão de fábrica
+
+actor "«sistema»\nDispositivo de Coleta" as DCO
+boundary ":ColetaController" as API
+control ":ServicoColeta" as SC
+entity "disp:DispositivoColeta" as DISP
+database "ctx:IContextoDados" as CTX
+entity "a:PeriodoMaquina" as PER
+
+DCO -> API : POST /api/coleta/{dispositivoId}/eventos (lote)
+activate API
+API -> SC : ReceberLote(dispositivoId, lote)
+activate SC
+SC -> CTX : Dispositivos.Obter(dispositivoId)
+CTX --> SC : disp
+opt disp == null  (E1: dispositivo desconhecido)
+  SC --> API : RecursoNaoEncontradoException
+  API --> DCO : 404 (nada é gravado)
+end
+loop para cada evento e do lote
+  SC -> SC : ValidarEvento(e)
+  note right : E4: estado ou contador ausente,\ncontador negativo → 422, lote inteiro recusado
+end
+SC -> CTX : Eventos do dispositivo (sequências já vistas)
+CTX --> SC : vistos
+loop para cada e, ordenado por InstanteOrigem e Sequencia
+  alt vistos contém e.Sequencia  (RN06)
+    SC -> SC : duplicados++
+  else e.InstanteOrigem > agora + 5 min  (E3)
+    SC -> CTX : Eventos.Adicionar(e)  «Retido»
+  else senão
+    SC -> CTX : Eventos.Adicionar(e)  «Incorporado»
+    SC -> DISP : RegistrarRecebimento(e.Sequencia, e.InstanteOrigem)
+  end
+end
+SC -> CTX : Dispositivos.Salvar(disp)
+opt incorporados > 0
+  SC -> SC : ReconstruirLinhaDoTempo(disp.MaquinaId)
+  activate SC #B4C7E7
+  SC -> CTX : eventos Incorporados de todos os dispositivos da máquina
+  CTX --> SC : eventos
+  SC -> SC : DerivarPeriodos(maquinaId, eventos)
+  note right : RN01: cada período termina\nonde o próximo começa
+  SC -> SC : AcumularContagens(derivados, eventos)
+  note right : A2: rollover ou reinício
+  SC -> SC : MarcarMicroparadas(linha, derivados)
+  note right : A3/RN02: janela de 10 min
+  SC -> SC : AplicarVersionamento(maquina, derivados)
+  activate SC #8FAADC
+  loop para cada período derivado d
+    alt não há período gravado equivalente
+      SC -> SC : OrdemEm(linhaId, d.Inicio)
+      SC -> CTX : Periodos.Adicionar(d)
+    else gravado aberto e conteúdo mudou
+      SC -> CTX : Periodos.Salvar(a)
+    else gravado fechado e conteúdo mudou  (A1, RN03)
+      SC -> PER : NovaVersao()
+      PER --> SC : nova (Versao + 1)
+      SC -> CTX : Periodos.Adicionar(nova)
+      SC -> PER : SubstituirPor(nova)
+      SC -> CTX : Periodos.Salvar(a)
+    end
+  end
+  deactivate SC
+  SC -> SC : VincularEventos(eventos, vigentes)
+  SC -> CTX : ReconstituirRelacoes()
+  deactivate SC
+end
+SC --> API : ResultadoLote(incorporados, duplicados, retidos, ultimaSequencia)
+deactivate SC
+API --> DCO : 200 OK
+deactivate API
+@enduml

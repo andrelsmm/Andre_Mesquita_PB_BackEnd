@@ -1,0 +1,16 @@
+@startuml est_apontamento
+!include _estilo.iuml
+title Apontamento — máquina de estados (RN03)
+
+[*] --> Vigente : Classificar(periodo, causa, usuario, instante, obs)\n[causa.Ativa && (!causa.ExigeObservacao || obs preenchida)]\n/ Versao = 1
+Vigente --> NaoVigente : Reclassificar(nova, usuario, instante, obs)\n[Vigente && nova.Ativa && observação, se exigida]\n/ cria apontamento Versao + 1 (Vigente)
+NaoVigente -[#C00000,dashed]-> NaoVigente : <color:#C00000>Reclassificar() [!Vigente]\n<color:#C00000>/ RegraDeNegocioException (422)
+Vigente -[#C00000,dashed]-> Vigente : <color:#C00000>Classificar() de novo na mesma parada\n<color:#C00000>[já há vigente] / 422 (use UC05)
+
+note right of NaoVigente
+  Nunca é apagado: fica no arquivo
+  com autor, instante e versão.
+  Exatamente um apontamento
+  vigente por parada.
+end note
+@enduml

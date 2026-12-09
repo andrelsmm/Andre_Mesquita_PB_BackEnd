@@ -1,0 +1,33 @@
+@startuml com_uc12
+!include _estilo.iuml
+title UC12 — Apurar indicadores (diagrama de comunicação)
+skinparam nodesep 50
+skinparam ranksep 110
+
+actor "Líder, PCP\nou Gerência" as US
+rectangle "<u>:IndicadoresModel</u>" as PG
+rectangle "<u>:ServicoIndicadores</u>" as SI
+rectangle "<u>ctx:IContextoDados</u>" as CTX
+rectangle "<u>t:Turno</u>" as T
+rectangle "<u>Intervalos</u>\n«classe estática»" as IV
+rectangle "<u>p:PeriodoMaquina</u>" as P
+rectangle "<u>tc:TempoCiclo</u>" as TC
+rectangle "<u>a:ApuracaoIndicador</u>" as A
+
+US -right- PG : "1: POST Apurar(maquina, inicio, fim,\lturno?, ordem?) →\l"
+PG -right- SI : "1.1: Apurar(maquinaId, inicio, fim,\lturnoId, ordemProducaoId) →\l"
+SI -down- CTX : "1.1.1.1: Maquinas, Linhas, Turnos, Ordens.Obter ↓\l1.1.1.5: períodos vigentes da máquina ↓\l1.1.1.9: contagens conferidas, refugo, conciliações ↓\l1.1.4: Apuracoes.Adicionar(a) ↓\l"
+SI -down- T : "1.1.1.2 *[turno da linha]:\l      IntervalosEntre(inicio, fim) ↓\l"
+SI -down- IV : "1.1.1.3: Uniao / Subtrair / Soma ↓"
+SI -down- P : "1.1.1.6 *[período vigente]:\l      SobreposicaoCom(de, ate, agora) ↓\l"
+SI -down- TC : "1.1.1.8 *[período de produção com ordem]:\l      VigenteEm(p.Inicio) ↓\l"
+SI -down- A : "1.1.1.10: «create» ↓\l1.1.3: VersaoDados = máx + 1 ↓\l"
+SI -up- SI
+note top of SI
+  <b>mensagens a si mesmo</b>
+  1.1.1: Calcular(maquinaId, inicio, fim, turnoId, ordemId)  «público»
+  1.1.1.4: ApontamentosVigentes()
+  1.1.1.7 *[parada]: EhPlanejada(p, apontamento)
+  1.1.2: MesmaChave(a)
+end note
+@enduml

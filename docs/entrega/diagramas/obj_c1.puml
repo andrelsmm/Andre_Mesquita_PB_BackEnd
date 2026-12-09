@@ -1,0 +1,79 @@
+@startuml obj_c1
+!include _estilo.iuml
+title Cenário C1 (UC01) — objetos em memória depois de cada lote
+skinparam nodesep 40
+skinparam ranksep 50
+
+package "① 15:00 — 1º lote: estado às 06:00 e leitura 65500" as F1 {
+  object "disp1 : DispositivoColeta" as d1 {
+    UltimaSequenciaAceita = 2
+    InstanteUltimoEvento = 04/12 06:01
+  }
+  object "e1 : EventoColeta" as e1a {
+    Sequencia = 1
+    InstanteOrigem = 04/12 06:00
+    Tipo = MudancaEstado (Produzindo)
+    Situacao = Incorporado
+  }
+  object "e2 : EventoColeta" as e2a {
+    Sequencia = 2
+    InstanteOrigem = 04/12 06:01
+    Tipo = Contagem (65500)
+    Situacao = Incorporado
+  }
+  object "p1 : PeriodoProducao" as p1a {
+    Inicio = 04/12 06:00
+    Fim = null (aberto)
+    Versao = 1
+    ContadorInicial = 65500
+    ContadorFinal = 65500
+    QuantidadeProduzida = 0
+  }
+  d1 -- e1a : emite
+  d1 -- e2a : emite
+  e1a -- p1a : origina
+  e2a -- p1a : origina
+}
+
+package "② 2º lote (leitura 20 às 07:00 e estado às 15:30) e reenvio da sequência 3" as F2 {
+  object "disp1 : DispositivoColeta" as d2 {
+    UltimaSequenciaAceita = <color:#C00000><b>3</b></color>
+    InstanteUltimoEvento = <color:#C00000><b>04/12 07:00</b></color>
+  }
+  object "e3 : EventoColeta" as e3b {
+    Sequencia = 3
+    InstanteOrigem = 04/12 07:00
+    Tipo = Contagem (20)
+    Situacao = Incorporado
+  }
+  object "e4 : EventoColeta" as e4b {
+    Sequencia = 4
+    InstanteOrigem = 04/12 15:30
+    Tipo = MudancaEstado (ParadaNaoPlanejada)
+    Situacao = <color:#C00000><b>Retido</b></color>
+    PeriodoMaquinaId = null
+  }
+  object "p1 : PeriodoProducao" as p1b {
+    Inicio = 04/12 06:00
+    Fim = null (aberto)
+    Versao = 1
+    ContadorInicial = 65500
+    ContadorFinal = <color:#C00000><b>20</b></color>
+    QuantidadeProduzida = <color:#C00000><b>56</b></color>
+    HouveDescontinuidade = false
+  }
+  d2 -- e3b : emite
+  d2 -- e4b : emite
+  e3b -- p1b : origina
+  note right of p1b
+    Rollover (A2):
+    65535 − 65500 + 20 + 1 = 56.
+    O reenvio da sequência 3 voltou
+    como Duplicados = 1 e não foi
+    gravado (RN06). A marca 30 min à
+    frente do relógio ficou Retida e
+    fora da linha do tempo (E3).
+  end note
+}
+
+@enduml

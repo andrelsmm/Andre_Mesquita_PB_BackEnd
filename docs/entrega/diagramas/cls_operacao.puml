@@ -1,0 +1,143 @@
+@startuml cls_operacao
+!include _estilo.iuml
+title Diagrama de classes — Operacao
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 55
+
+package "Cadastro / Calendario" as Ext {
+  class Linha
+  class Maquina
+  class DispositivoColeta
+  class Produto
+  class CausaParada
+  class Usuario
+  class Turno
+}
+
+package Operacao {
+  class EventoColeta {
+    +Id : long
+    +DispositivoId : int
+    +Sequencia : long
+    +InstanteOrigem : DateTime
+    +InstanteRecepcao : DateTime
+    +Tipo : TipoEvento
+    +EstadoInformado : EstadoMaquina?
+    +ContadorAcumulado : long?
+    +Situacao : SituacaoEvento
+    +PeriodoMaquinaId : long?
+  }
+  abstract class PeriodoMaquina {
+    +Id : long
+    +MaquinaId : int
+    +OrdemProducaoId : int?
+    +TurnoId : int?
+    +SubstituidoPorId : long?
+    +Inicio : DateTime
+    +Fim : DateTime?
+    +Origem : OrigemRegistro
+    +Versao : int
+    +/Duracao : TimeSpan?
+    +/EstaAberto : bool
+    +/Vigente : bool
+    +/Estado : EstadoMaquina {abstract}
+    --
+    +Encerrar(fim : DateTime)
+    +SobreposicaoCom(de, ate, agora) : TimeSpan
+    +NovaVersao() : PeriodoMaquina
+    +SubstituirPor(nova : PeriodoMaquina)
+    +Assinatura() : string
+    +CopiarConteudoDe(outro : PeriodoMaquina)
+  }
+  class PeriodoProducao {
+    +QuantidadeProduzida : int
+    +ContadorInicial : long
+    +ContadorFinal : long
+    +HouveDescontinuidade : bool
+  }
+  class PeriodoParada {
+    +Planejada : bool
+    +Microparada : bool
+    +AgrupadorMicroparada : long?
+    +Notificada : bool
+    +ForaDeTurno : bool
+    +/ExigeClassificacao : bool
+  }
+  class PeriodoPreparacao {
+    +ProdutoAnteriorId : int?
+    +ProdutoSeguinteId : int?
+    +DescricaoTroca : string?
+  }
+  class OrdemProducao {
+    +Id : int
+    +ProdutoId : int
+    +LinhaId : int
+    +Numero : string
+    +QuantidadePrevista : int
+    +Abertura : DateTime?
+    +Encerramento : DateTime?
+    +Situacao : SituacaoOrdem
+    +EnviadaAoErp : bool
+    +/QuantidadeProduzida : int
+    --
+    +Iniciar(instante : DateTime)
+    +Encerrar(instante : DateTime)
+    +Cancelar()
+    +AdicionarPeriodo(p : PeriodoProducao)
+  }
+  class Apontamento {
+    +Id : long
+    +PeriodoParadaId : long
+    +CausaParadaId : int
+    +UsuarioId : int
+    +Instante : DateTime
+    +Observacao : string?
+    +Versao : int
+    +Vigente : bool
+    --
+    +{static} Classificar(periodoId, causa, usuarioId, instante, obs) : Apontamento
+    +Reclassificar(causa, usuarioId, instante, obs) : Apontamento
+    -{static} Validar(causa, obs)
+  }
+  class CorrecaoRetroativa {
+    +Id : long
+    +PeriodoMaquinaId : long
+    +UsuarioId : int
+    +Instante : DateTime
+    +Justificativa : string
+    +CampoAlterado : string
+    +ValorAnterior : string
+    +ValorNovo : string
+    +LiberadaPorPcp : bool
+    +Aplicada : bool
+    +LiberadaPorUsuarioId : int?
+    +PeriodoResultanteId : long?
+    --
+    +{static} Registrar(periodo, campo, anterior, novo, usuarioId, justificativa, instante) : CorrecaoRetroativa
+    +LiberarPorPcp(usuarioPcpId : int)
+  }
+}
+
+DispositivoColeta "1" -- "0..*" EventoColeta : emite
+Maquina "1" *-- "0..*" PeriodoMaquina : registra
+EventoColeta "0..*" --> "0..1" PeriodoMaquina : origina
+PeriodoMaquina "0..1" --> "0..1" PeriodoMaquina : é substituído por
+PeriodoMaquina <|-- PeriodoProducao
+PeriodoMaquina <|-- PeriodoParada
+PeriodoMaquina <|-- PeriodoPreparacao
+OrdemProducao "0..1" -- "0..*" PeriodoMaquina : atribui
+Turno "0..1" -- "0..*" PeriodoMaquina : enquadra
+PeriodoPreparacao "0..*" --> "0..2" Produto : troca de / para
+OrdemProducao "0..*" --> "1" Produto : produz
+OrdemProducao "0..*" --> "1" Linha : é executada em
+PeriodoParada "1" *-- "0..*" Apontamento : é classificada por
+Apontamento "0..*" --> "1" CausaParada : aponta
+Apontamento "0..*" --> "1" Usuario : registrado por
+CorrecaoRetroativa "0..*" --> "1" PeriodoMaquina : corrige
+CorrecaoRetroativa "0..1" --> "0..1" PeriodoMaquina : resulta em
+CorrecaoRetroativa "0..*" --> "1" Usuario : pedida por
+CorrecaoRetroativa "0..*" --> "0..1" Usuario : liberada por
+@enduml

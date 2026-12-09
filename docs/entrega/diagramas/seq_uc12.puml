@@ -1,0 +1,83 @@
+@startuml seq_uc12
+!include _estilo.iuml
+title UC12 — Apurar indicadores de eficiência
+
+actor "Líder, PCP\nou Gerência" as US
+boundary ":IndicadoresModel" as PG
+control ":ServicoIndicadores" as SI
+database "ctx:IContextoDados" as CTX
+entity "t:Turno" as T
+participant "Intervalos" as IV
+entity "p:PeriodoMaquina" as P
+
+US -> PG : POST Indicadores?handler=Apurar\n(maquina, inicio, fim, turno?, ordem?)
+activate PG
+PG -> SI : Apurar(maquinaId, inicio, fim, turnoId, ordemProducaoId)
+activate SI
+SI -> SI : Calcular(maquinaId, inicio, fim, turnoId, ordemProducaoId)
+activate SI #B4C7E7
+SI -> CTX : Maquinas, Linhas, Turnos e Ordens: Obter (404 se não existe)
+loop para cada turno t da linha
+  SI -> T : IntervalosEntre(inicio, fim)
+  note right of T : RN07: o turno que cruza\na meia-noite pertence\nao dia em que começou
+  T --> SI : ocorrências
+end
+SI -> IV : «static» Uniao(ocorrências)
+SI -> IV : «static» Subtrair(calendário, paradas programadas)
+SI -> IV : «static» Soma(calendário)
+IV --> SI : tempoCalendario
+opt tempoCalendario == 0  (E1)
+  SI --> PG : RegraDeNegocioException: o PCP precisa cadastrar os turnos (422)
+end
+SI -> SI : ApontamentosVigentes()
+SI -> CTX : Periodos vigentes da máquina (e da ordem, se informada)
+loop para cada período p
+  SI -> P : SobreposicaoCom(iv.Inicio, iv.Fim, agora), por intervalo do calendário
+  P --> SI : t
+  alt p é PeriodoProducao
+    SI -> SI : produzindo += t
+  else p é PeriodoPreparacao
+    SI -> SI : preparacao += t
+  else EhPlanejada(p, apontamento)
+    SI -> SI : planejada += t
+  else senão
+    SI -> SI : naoPlanejada += t (e semApontamento, se não classificada)
+  end
+end
+SI -> SI : programado = calendário − planejada
+loop para cada período de produção no intervalo
+  SI -> SI : quantidade proporcional à parte dentro do intervalo
+  SI -> CTX : TemposCiclo.VigenteEm(p.Inicio) do produto da ordem na máquina
+  alt sem ordem ou sem tempo de ciclo  (A3)
+    SI -> SI : incompleto = true
+  else senão
+    SI -> SI : esperada += t ÷ segundosPorPeca
+  end
+end
+loop para cada ordem das quantidades
+  alt há contagem conferida no intervalo
+    SI -> SI : aprovada += qtd × aprovadas ÷ total conferido
+  else senão
+    SI -> CTX : RegistrosQualidade (refugo) da ordem
+    SI -> SI : aprovada += qtd − refugo
+  end
+  opt conciliação Divergente da ordem  (E2)
+    SI -> SI : ressalva "divergência não tratada"
+  end
+end
+opt semApontamento > 0  (A1)
+  SI -> SI : Provisoria = true, ressalva com os minutos
+end
+create entity "a:ApuracaoIndicador" as A
+SI -> A : «create» tempos, quantidades, ressalvas
+note right of A : D, P, Q e OEE são propriedades\nderivadas (4 casas decimais)
+deactivate SI
+SI -> SI : MesmaChave(a)
+SI -> A : VersaoDados = maior versão da mesma chave + 1
+note right : RN08: a versão anterior\nnão é sobrescrita
+SI -> CTX : Apuracoes.Adicionar(a)
+SI --> PG : a
+deactivate SI
+PG --> US : apuração com D, P, Q, OEE e ressalvas
+deactivate PG
+@enduml

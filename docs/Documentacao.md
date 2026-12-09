@@ -70,7 +70,7 @@ Este documento descreve o sistema inteiro: como executar, arquitetura, modelo de
 ```powershell
 dotnet build IntelliLine.sln
 dotnet run --project src/Web          # site e API em http://localhost:5151
-dotnet run --project testes/Testes    # 39 testes
+dotnet run --project testes/Testes    # 42 testes
 ```
 
 **No VS Code:**
@@ -148,7 +148,7 @@ src/Services/                Base.cs, Opcoes.cs, Relogios.cs e um arquivo por se
                              Coleta, Paradas, Ordens, Conciliacao, Indicadores, Monitoramento,
                              Manutencao, Correcoes, Qualidade, Analise, Cadastros, Relatorios
 src/Web/                     Program.cs, Infra.cs, Demonstracao.cs, Controllers/, Pages/, wwwroot/
-testes/Testes/               Program.cs (39 testes), Cenario.cs (cenário em memória)
+testes/Testes/               Program.cs (42 testes), Cenario.cs (cenário em memória)
 ```
 
 Na pasta `Services`, o arquivo leva o assunto (`Coleta.cs`) e a classe mantém o prefixo (`ServicoColeta`). Sem o prefixo, as classes colidiriam com nomes que já existem no modelo: a entidade `Conciliacao` e os namespaces `Models.Qualidade` e `Models.Analise`.
@@ -583,6 +583,7 @@ O projeto `testes/Testes` tem um executor próprio, sem pacotes externos:
 | 23–25 | Ordens e conciliação: encerramento automático com envio ao ERP, consolidado, tolerância |
 | 26–28 | Indicadores: valores de D, P, Q e OEE, nova versão na reapuração, turno que cruza a meia-noite |
 | 29–39 | Painel, chamados, correções (aplicada, pendente e liberada, lançamento manual), refugo, Pareto, comparativo, cadastros, relatório CSV, histórico do equipamento |
+| 40–42 | Guardas das máquinas de estado: ordem não liberada não encerra a que está em execução, intervenção recusada não muda o chamado, notificação entregue não volta a falhar |
 
 ---
 

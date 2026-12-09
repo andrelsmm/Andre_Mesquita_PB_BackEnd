@@ -1,0 +1,74 @@
+@startuml seq_uc08
+!include _estilo.iuml
+title UC08 — Abrir e encerrar ordem de produção
+
+actor "Operador" as OP
+boundary ":OrdensModel" as PG
+control ":ServicoOrdens" as SO
+database "ctx:IContextoDados" as CTX
+entity "anterior:OrdemProducao" as ANT
+entity "ordem:OrdemProducao" as ORD
+
+== Abertura ==
+OP -> PG : POST Ordens?handler=Abrir (id)
+activate PG
+PG -> SO : Abrir(ordemId, usuarioId)
+activate SO
+SO -> SO : ExigirPerfil(usuarioId, Operador, LiderProducao, Pcp)
+SO -> CTX : Ordens.Obter(ordemId); Linhas.Obter(ordem.LinhaId)
+CTX --> SO : ordem, linha
+SO -> SO : Validar(linha.Ativa)
+SO -> SO : Validar(ordem.Situacao == Liberada)
+note right : E3: ordem em execução, encerrada\nou cancelada → 422, nada muda
+SO -> SO : OrdemEmExecucao(linhaId)
+activate SO #B4C7E7
+SO -> SO : OrdemEmExecucaoNaLinha(linhaId)
+deactivate SO
+opt anterior != null e anterior != ordem
+  SO -> ANT : Encerrar(agora)
+  SO -> ANT : EnviadaAoErp = true
+  SO -> CTX : Ordens.Salvar(anterior)
+end
+SO -> ORD : Iniciar(agora)
+note right : guarda: Situacao == Liberada\n→ EmExecucao, Abertura = agora
+SO -> CTX : Ordens.Salvar(ordem)
+SO --> PG : ResultadoAbertura(ordem, anterior)
+deactivate SO
+PG --> OP : "Ordem em execução" (+ aviso da ordem encerrada)
+deactivate PG
+
+note over CTX, ORD : passo 6: na próxima reconstrução da linha do tempo (UC01),\nServicoColeta.OrdemEm atribui a ordem aos períodos iniciados após a abertura
+
+== Encerramento ==
+OP -> PG : POST Ordens?handler=Encerrar (id)
+activate PG
+PG -> SO : Encerrar(ordemId, usuarioId)
+activate SO
+SO -> SO : ExigirPerfil(usuarioId, Operador, LiderProducao, Pcp)
+SO -> CTX : Ordens.Obter(ordemId)
+SO -> ORD : Encerrar(agora)
+note right : guarda: Situacao == EmExecucao\ne agora >= Abertura
+SO -> ORD : EnviadaAoErp = true
+SO -> CTX : Ordens.Salvar(ordem)
+SO --> PG : ordem
+deactivate SO
+PG -> SO : Consolidar(ordemId)
+activate SO
+SO -> CTX : RegistrosQualidade e paradas não planejadas da ordem
+SO --> PG : ApontamentoConsolidado(quantidade, refugo, retrabalho, parada)
+deactivate SO
+PG --> OP : ordem encerrada e consolidado
+deactivate PG
+
+== A5: importação do ERP ==
+actor "PCP" as PCP
+PCP -> PG : arquivo CSV de ordens (tela Importar)
+PG -> SO : ImportarDoErp(ordensErp)
+activate SO
+loop para cada ordem de número ainda não cadastrado
+  SO -> SO : Validar(linha e produto existem)
+  SO -> CTX : Ordens.Adicionar(o: Liberada)
+end
+SO --> PG : quantidade importada
+deactivate SO
+@enduml

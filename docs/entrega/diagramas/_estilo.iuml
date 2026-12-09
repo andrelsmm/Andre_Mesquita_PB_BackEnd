@@ -1,0 +1,89 @@
+' Estilo comum dos diagramas da entrega final (mesma paleta dos TPs 1 a 3).
+!pragma layout smetana
+skinparam dpi 150
+skinparam defaultFontName Calibri
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam ArrowColor #1F3864
+skinparam ArrowFontColor #1F3864
+skinparam ArrowFontSize 11
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #C9A227
+skinparam NoteFontSize 11
+
+skinparam sequence {
+  LifeLineBorderColor #8497B0
+  LifeLineBackgroundColor #DEEAF6
+  ParticipantBorderColor #1F3864
+  ParticipantBackgroundColor #DEEAF6
+  ParticipantFontColor #1F3864
+  ActorBorderColor #1F3864
+  ActorBackgroundColor #DEEAF6
+  ActorFontColor #1F3864
+  BoundaryBorderColor #1F3864
+  BoundaryBackgroundColor #DEEAF6
+  ControlBorderColor #1F3864
+  ControlBackgroundColor #DEEAF6
+  EntityBorderColor #1F3864
+  EntityBackgroundColor #DEEAF6
+  DatabaseBorderColor #1F3864
+  DatabaseBackgroundColor #DEEAF6
+  GroupBorderColor #1F3864
+  GroupBackgroundColor #E7ECF4
+  GroupHeaderFontColor #1F3864
+  DividerBackgroundColor #E7ECF4
+  DividerBorderColor #8497B0
+  ReferenceBackgroundColor #F2F2F2
+}
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+
+skinparam state {
+  BackgroundColor #DEEAF6
+  BorderColor #1F3864
+  FontColor #1F3864
+  StartColor #1F3864
+  EndColor #1F3864
+  ArrowFontSize 11
+}
+
+skinparam object {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  FontColor #1F3864
+  AttributeFontSize 11
+  HeaderBackgroundColor #DEEAF6
+}
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  HeaderBackgroundColor #DEEAF6
+  FontColor #1F3864
+  AttributeFontSize 11
+  StereotypeFontColor #5B6B82
+}
+skinparam package {
+  BorderColor #8497B0
+  BackgroundColor #F7F9FC
+  FontColor #1F3864
+}
+
+skinparam rectangle {
+  BorderColor #1F3864
+  BackgroundColor #DEEAF6
+  FontColor #1F3864
+}
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  FontColor #1F3864
+}
+skinparam actor {
+  BorderColor #1F3864
+  BackgroundColor #DEEAF6
+  FontColor #1F3864
+}
+hide footbox

@@ -1,0 +1,18 @@
+@startuml est_chamado
+!include _estilo.iuml
+title ChamadoManutencao — máquina de estados (SituacaoChamado)
+
+[*] --> Aberto : AbrirChamado(...) ou AbrirChamadoSeNecessario(...)\n[nenhum chamado aberto para a máquina]\n/ Numero = CH-nnnnn; Notificacao para "manutencao"
+Aberto --> EmAtendimento : RegistrarAtendimento → IniciarAtendimento(instante)\n[Situacao == Aberto && instante >= Abertura]\n/ cria a 1ª Intervencao
+EmAtendimento --> EmAtendimento : RegistrarAtendimento(...)\n[EmAberto; diagnóstico e ação preenchidos]\n/ nova Intervencao
+EmAtendimento --> Encerrado : Encerrar(instante)\n[EmAberto && há intervenção && instante >= Abertura]\n/ TempoAtendimento = Encerramento − Abertura
+Aberto -[#C00000,dashed]-> Aberto : <color:#C00000>Encerrar() [nenhuma intervenção] / 422\n<color:#C00000>RegistrarAtendimento() [diagnóstico vazio] / 422
+Encerrado -[#C00000,dashed]-> Encerrado : <color:#C00000>Encerrar() ou RegistrarAtendimento()\n<color:#C00000>[!EmAberto] / 422
+Encerrado --> [*]
+
+note bottom of Aberto
+  A1: com chamado aberto para a máquina,
+  AbrirChamado devolve o existente
+  (nenhuma transição nova).
+end note
+@enduml

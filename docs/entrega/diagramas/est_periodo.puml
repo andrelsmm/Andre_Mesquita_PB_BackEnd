@@ -1,0 +1,23 @@
+@startuml est_periodo
+!include _estilo.iuml
+title PeriodoMaquina — máquina de estados (versionamento, RN01/RN03/RN05)
+
+state Vigente {
+  [*] --> Aberto : DerivarPeriodos: mudança de estado\n/ Versao = 1; Origem = Automatica
+  [*] --> Fechado : LancarManual (UC09 A3)\n/ Origem = Manual
+  Aberto --> Aberto : evento em atraso muda o conteúdo\n/ CopiarConteudoDe(d) (no lugar)
+  Aberto --> Fechado : próxima mudança de estado ou Encerrar(fim)\n[EstaAberto && fim >= Inicio] / Fim = fim
+  Fechado -[#C00000,dashed]-> Fechado : <color:#C00000>Encerrar() [!EstaAberto] / 422
+}
+[*] --> Vigente
+Vigente --> Substituido : conteúdo de período fechado mudou (UC01 A1)\nou correção aplicada (UC09)\n/ nova = NovaVersao(); SubstituirPor(nova)\n[Vigente && nova.Id != 0]
+Substituido -[#C00000,dashed]-> Substituido : <color:#C00000>SubstituirPor() [!Vigente] / 422
+Substituido --> [*]
+
+note left of Substituido
+  SubstituidoPorId aponta a versão seguinte,
+  que nasce Vigente com Versao + 1.
+  A cadeia de versões é lida por
+  ServicoBase.Cadeias() e PeriodoVigente().
+end note
+@enduml

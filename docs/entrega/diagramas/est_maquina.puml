@@ -1,0 +1,36 @@
+@startuml est_maquina
+!include _estilo.iuml
+title Máquina (EstadoMaquina) e dispositivo de coleta — estados observados
+
+state "Máquina (linha do tempo, RN01)" as M {
+  [*] --> ForaDeTurno
+  ForaDeTurno --> Preparacao : MudancaEstado(Preparacao)
+  ForaDeTurno --> Produzindo : MudancaEstado(Produzindo)
+  Preparacao --> Produzindo : MudancaEstado(Produzindo)
+  Produzindo --> ParadaNaoPlanejada : MudancaEstado(ParadaNaoPlanejada)
+  Produzindo --> ParadaPlanejada : MudancaEstado(ParadaPlanejada)
+  ParadaPlanejada --> Produzindo : MudancaEstado(Produzindo)
+  Produzindo --> ForaDeTurno : MudancaEstado(ForaDeTurno)
+  state ParadaNaoPlanejada {
+    [*] --> EmAndamento
+    EmAndamento --> Prolongada : after(LimiteParadaProlongadaMinutos)\n/ NotificarParadasProlongadas: Notificada = true (UC03)
+  }
+  ParadaNaoPlanejada --> Produzindo : MudancaEstado(Produzindo)\n/ Microparada = [duração < LimiteMicroparadaSegundos]
+}
+
+state "Dispositivo de coleta (UC01 E2)" as D {
+  [*] --> SemComunicacao
+  SemComunicacao --> Comunicando : RegistrarRecebimento(seq, instante)
+  Comunicando --> Comunicando : RegistrarRecebimento(seq, instante)\n/ UltimaSequenciaAceita; InstanteUltimoEvento
+  Comunicando --> EmSilencio : after(ToleranciaSilencioMinutos)\n[agora − InstanteUltimoEvento > tolerância]
+  EmSilencio --> Comunicando : RegistrarRecebimento(seq, instante)
+}
+
+note bottom of M
+  O sistema observa e não comanda (RN04): as transições
+  vêm do Dispositivo de Coleta. Mesmo estado repetido
+  não cria período novo; duas mudanças no mesmo
+  instante: vale a última (DerivarPeriodos).
+  Outras combinações de estados também são aceitas.
+end note
+@enduml

@@ -1,0 +1,23 @@
+@startuml est_ordem
+!include _estilo.iuml
+title OrdemProducao — máquina de estados (SituacaoOrdem)
+
+[*] --> Liberada : ImportarDoErp(ordens)\n[número novo; linha e produto existem]
+Liberada --> EmExecucao : Abrir → Iniciar(instante)\n[Situacao == Liberada]\n/ Abertura = instante
+EmExecucao --> Encerrada : Encerrar(instante)\n[Situacao == EmExecucao && instante >= Abertura]\n/ Encerramento = instante; EnviadaAoErp = true
+EmExecucao --> Encerrada : Abrir(outra ordem da mesma linha)\n/ encerramento automático (UC08 passo 4)
+Liberada --> Cancelada : Cancelar()\n[Situacao != Encerrada]
+EmExecucao --> Cancelada : Cancelar()\n[Situacao != Encerrada]
+Cancelada --> Cancelada : Cancelar()\n[Situacao != Encerrada] / sem efeito
+Encerrada -[#C00000,dashed]-> Encerrada : <color:#C00000>Iniciar() ou Cancelar()\n<color:#C00000>[guarda falha] / RegraDeNegocioException (422)
+Liberada -[#C00000,dashed]-> Liberada : <color:#C00000>Encerrar()\n<color:#C00000>[Situacao != EmExecucao] / 422
+Encerrada --> [*]
+Cancelada --> [*]
+
+note right of EmExecucao
+  No máximo uma ordem em execução por linha.
+  Abrir confere [Situacao == Liberada] ANTES de
+  encerrar a anterior (defeito corrigido na
+  entrega final; teste 40).
+end note
+@enduml

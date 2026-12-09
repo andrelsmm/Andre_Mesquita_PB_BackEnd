@@ -1,0 +1,59 @@
+@startuml seq_uc04
+!include _estilo.iuml
+title UC04 — Classificar parada
+
+actor "Operador" as OP
+boundary ":ParadasModel" as PG
+control ":ServicoParadas" as SP
+database "ctx:IContextoDados" as CTX
+entity "causa:CausaParada" as CAU
+entity "Apontamento" as AP
+
+OP -> PG : POST Paradas?handler=Classificar\n(id, causaId, observacao)
+activate PG
+PG -> SP : Classificar(periodoParadaId, causaId, usuarioId, observacao)
+activate SP
+SP -> SP : ExigirPerfil(usuarioId, Operador, LiderProducao)
+note right : E4: outro perfil →\nPermissaoNegadaException (403)
+SP -> SP : ObterParada(periodoParadaId)
+activate SP #B4C7E7
+SP -> SP : PeriodoVigente(periodoParadaId)
+SP -> CTX : Periodos.Obter(id), segue SubstituidoPorId
+CTX --> SP : parada
+deactivate SP
+SP -> SP : Validar(!parada.Planejada && !parada.ForaDeTurno)
+SP -> SP : ApontamentosVigentes()
+opt já existe apontamento vigente  (E1)
+  SP --> PG : RegraDeNegocioException: use a reclassificação (UC05)
+end
+SP -> CTX : Causas.Obter(causaId)
+CTX --> SP : causa
+SP -> AP : «static» Classificar(parada.Id, causa, usuarioId, agora, observacao)
+activate AP
+AP -> AP : Validar(causa, observacao)
+note right : E2: causa.Ativa == false → 422\nE3: causa.ExigeObservacao sem texto → 422
+create entity "a1:Apontamento" as A1
+AP -> A1 : «create» Versao = 1, Vigente = true
+AP --> SP : a1
+deactivate AP
+SP -> CTX : Apontamentos.Adicionar(a1)
+opt parada.Microparada e AgrupadorMicroparada informado  (A1, RN02)
+  SP -> CTX : microparadas do mesmo grupo e máquina
+  CTX --> SP : irmãs
+  loop para cada irmã sem apontamento vigente
+    SP -> AP : «static» Classificar(irma.Id, causa, usuarioId, agora, observacao)
+    SP -> CTX : Apontamentos.Adicionar(...)
+  end
+end
+SP -> SP : AbrirChamadoSeNecessario(parada, causa)
+activate SP #B4C7E7
+SP -> CAU : Categoria, AbreChamadoAutomatico
+opt FalhaEquipamento e AbreChamadoAutomatico  (A2)
+  ref over SP, CTX : UC06 A2 — abertura automática do chamado (Figura do UC06)
+end
+deactivate SP
+SP --> PG : a1
+deactivate SP
+PG --> OP : redireciona (PRG) com a mensagem de sucesso ou de erro
+deactivate PG
+@enduml

@@ -1,0 +1,108 @@
+@startuml cls_cadastro
+!include _estilo.iuml
+title Diagrama de classes — Cadastro e Calendario
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 55
+
+package Cadastro {
+  class Linha {
+    +Id : int
+    +Codigo : string
+    +Nome : string
+    +LimiteMicroparadaSegundos : int
+    +LimiteParadaProlongadaMinutos : int
+    +Ativa : bool
+    --
+    +EhMicroparada(duracao : TimeSpan) : bool
+    +EhParadaProlongada(duracao : TimeSpan) : bool
+  }
+  class Maquina {
+    +Id : int
+    +LinhaId : int
+    +Codigo : string
+    +Nome : string
+    +PosicaoNaLinha : int
+    +Ativa : bool
+  }
+  class DispositivoColeta {
+    +Id : int
+    +MaquinaId : int
+    +NumeroSerie : string
+    +UltimaSequenciaAceita : long
+    +InstanteUltimoEvento : DateTime?
+    +ToleranciaSilencioMinutos : int
+    --
+    +RegistrarRecebimento(sequencia : long, instante : DateTime)
+    +EmSilencio(agora : DateTime) : bool
+  }
+  class Produto {
+    +Id : int
+    +Codigo : string
+    +Descricao : string
+    +UnidadeMedida : string
+  }
+  class TempoCiclo <<associação>> {
+    +Id : int
+    +ProdutoId : int
+    +MaquinaId : int
+    +SegundosPorPeca : decimal
+    +VigenciaInicio : DateTime
+    +VigenciaFim : DateTime?
+    --
+    +VigenteEm(instante : DateTime) : bool
+  }
+  class CausaParada {
+    +Id : int
+    +Codigo : string
+    +Descricao : string
+    +Categoria : CategoriaCausa
+    +Planejada : bool
+    +ExigeObservacao : bool
+    +AbreChamadoAutomatico : bool
+    +Ativa : bool
+  }
+  class Usuario {
+    +Id : int
+    +Matricula : string
+    +Nome : string
+    +Perfil : PerfilUsuario
+    +Ativo : bool
+  }
+}
+
+package Calendario {
+  class Turno {
+    +Id : int
+    +LinhaId : int
+    +Codigo : string
+    +Nome : string
+    +HoraInicio : TimeSpan
+    +HoraFim : TimeSpan
+    +DiasDaSemana : string
+    +/CruzaMeiaNoite : bool
+    --
+    +DiaDoTurno(instante : DateTime) : DateTime?
+    +Atende(instante : DateTime) : bool
+    +IntervalosEntre(de : DateTime, ate : DateTime)
+    -Ocorrencia(dia : DateTime)
+  }
+  class ParadaProgramada {
+    +Id : int
+    +LinhaId : int
+    +Descricao : string
+    +Inicio : DateTime
+    +Fim : DateTime
+    +Tipo : string
+  }
+}
+
+Linha "1" o-- "1..*" Maquina : contém
+Linha "1" -- "1..*" Turno : opera em
+Linha "1" -- "0..*" ParadaProgramada : prevê
+Maquina "1" -- "0..*" DispositivoColeta : é monitorada por
+Produto "1" *-- "0..*" TempoCiclo : tem referência
+Maquina "1" -- "0..*" TempoCiclo : aplica
+@enduml

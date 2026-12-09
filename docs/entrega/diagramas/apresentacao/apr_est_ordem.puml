@@ -1,0 +1,17 @@
+@startuml apr_est_ordem
+' Versão para projeção de est_ordem.puml: mesmas transições, rótulos curtos e sem a nota.
+!include _slide.iuml
+hide empty description
+left to right direction
+
+[*] --> Liberada : ImportarDoErp\n[número novo]
+Liberada --> EmExecucao : Abrir\n[Situacao == Liberada]
+EmExecucao --> Encerrada : Encerrar\n[instante >= Abertura]
+EmExecucao --> Encerrada : Abrir outra ordem\nda mesma linha
+Liberada --> Cancelada : Cancelar\n[Situacao != Encerrada]
+EmExecucao --> Cancelada : Cancelar\n[Situacao != Encerrada]
+Liberada -[#C00000,dashed]-> Liberada : <color:#C00000>Encerrar / 422
+Encerrada -[#C00000,dashed]-> Encerrada : <color:#C00000>Abrir ou Cancelar\n<color:#C00000>[guarda falsa] / 422
+Encerrada --> [*]
+Cancelada --> [*]
+@enduml

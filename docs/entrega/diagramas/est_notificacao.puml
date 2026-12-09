@@ -1,0 +1,19 @@
+@startuml est_notificacao
+!include _estilo.iuml
+title Notificacao — máquina de estados (SituacaoNotificacao)
+
+[*] --> Pendente : criada por UC03 (parada prolongada)\nou UC06 (chamado aberto) / Tentativas = 0
+Pendente --> Entregue : MarcarEntregue(instante)\n[Situacao != Entregue]\n/ Tentativas++; EntregueEm = instante
+Pendente --> Falha : RegistrarFalha()\n[Situacao != Entregue] / Tentativas++
+Falha --> Falha : RegistrarFalha()\n[Situacao != Entregue] / Tentativas++
+Falha --> Entregue : MarcarEntregue(instante)\n[Situacao != Entregue]\n/ Tentativas++; EntregueEm = instante
+Entregue -[#C00000,dashed]-> Entregue : <color:#C00000>MarcarEntregue() ou RegistrarFalha()\n<color:#C00000>[Situacao == Entregue] / 422
+Entregue --> [*]
+
+note right of Entregue
+  Estado final. A guarda foi acrescentada
+  na entrega final (teste 42): antes, um
+  retorno tardio de falha devolvia a
+  notificação entregue para Falha.
+end note
+@enduml

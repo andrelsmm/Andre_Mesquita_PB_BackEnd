@@ -114,6 +114,7 @@ namespace Models.Analise
 
         public void MarcarEntregue(DateTime instante)
         {
+            Regra.Exigir(Situacao != SituacaoNotificacao.Entregue, "A notificação já foi entregue.");
             Tentativas++;
             EntregueEm = instante;
             Situacao = SituacaoNotificacao.Entregue;
@@ -122,6 +123,8 @@ namespace Models.Analise
         /// <summary>UC06 E1: a falha fica registrada e a notificação volta para nova tentativa.</summary>
         public void RegistrarFalha()
         {
+            // Entregue é estado final: retorno tardio de falha não desfaz a entrega confirmada
+            Regra.Exigir(Situacao != SituacaoNotificacao.Entregue, "A notificação já foi entregue.");
             Tentativas++;
             Situacao = SituacaoNotificacao.Falha;
         }

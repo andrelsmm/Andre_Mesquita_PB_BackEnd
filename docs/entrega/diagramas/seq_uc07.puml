@@ -1,0 +1,51 @@
+@startuml seq_uc07
+!include _estilo.iuml
+title UC07 — Registrar atendimento de manutenção
+
+actor "Técnico de Manutenção" as MAN
+boundary ":ManutencaoModel" as PG
+control ":ServicoManutencao" as SM
+database "ctx:IContextoDados" as CTX
+entity "c:ChamadoManutencao" as C
+entity "Intervencao" as IT
+
+MAN -> PG : POST Manutencao?handler=Atender\n(id, diagnostico, acao, pecas)
+activate PG
+PG -> SM : RegistrarAtendimento(chamadoId, usuarioId, diagnostico, acao, pecas)
+activate SM
+SM -> SM : ExigirPerfil(usuarioId, Manutencao)
+SM -> CTX : Chamados.Obter(chamadoId)
+SM -> IT : «static» Registrar(c, usuarioId, diagnostico, acao, pecas, inicio, agora)
+activate IT
+note right of IT : guardas: c.EmAberto; diagnóstico e ação\npreenchidos; fim >= início → senão 422
+create entity "i:Intervencao" as I
+IT -> I : «create»
+IT --> SM : i
+deactivate IT
+opt c.Situacao == Aberto
+  SM -> C : IniciarAtendimento(agora)
+end
+SM -> CTX : Intervencoes.Adicionar(i); Chamados.Salvar(c)
+SM --> PG : i
+deactivate SM
+PG --> MAN : "intervenção registrada"
+deactivate PG
+
+== Encerramento ==
+MAN -> PG : POST Manutencao?handler=Encerrar (id)
+activate PG
+PG -> SM : Encerrar(chamadoId, usuarioId)
+activate SM
+SM -> SM : ExigirPerfil(usuarioId, Manutencao, LiderProducao)
+SM -> CTX : Chamados.Obter; existe intervenção do chamado?
+opt nenhuma intervenção
+  SM --> PG : RegraDeNegocioException (422)
+end
+SM -> C : Encerrar(agora)
+note right of C : guardas: EmAberto; agora >= Abertura\nTempoAtendimento = Encerramento − Abertura
+SM -> CTX : Chamados.Salvar(c)
+SM --> PG : c
+deactivate SM
+PG --> MAN : "chamado encerrado"
+deactivate PG
+@enduml

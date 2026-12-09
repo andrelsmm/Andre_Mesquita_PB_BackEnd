@@ -1,0 +1,39 @@
+@startuml seq_uc05
+!include _estilo.iuml
+title UC05 — Reclassificar apontamento
+
+actor "Líder de Produção" as LP
+boundary ":ParadasModel" as PG
+control ":ServicoParadas" as SP
+database "ctx:IContextoDados" as CTX
+entity "atual:Apontamento" as AT
+
+LP -> PG : POST Paradas?handler=Reclassificar\n(id, causaId, observacao)
+activate PG
+PG -> SP : Reclassificar(periodoParadaId, causaId, usuarioId, observacao)
+activate SP
+SP -> SP : ExigirPerfil(usuarioId, LiderProducao)
+note right : Operador também classifica (UC04),\nmas só o líder reclassifica → 403
+SP -> SP : ObterParada(periodoParadaId)
+SP -> SP : ApontamentoVigente(parada.Id)
+opt ainda não classificada
+  SP --> PG : RegraDeNegocioException: use a classificação (UC04)
+end
+SP -> CTX : Causas.Obter(causaId)
+SP -> AT : Reclassificar(causa, usuarioId, agora, observacao)
+activate AT
+note right of AT : guarda: Vigente\n(e as mesmas validações da causa)
+create entity "novo:Apontamento" as NV
+AT -> NV : «create» Versao = atual.Versao + 1, Vigente = true
+AT -> AT : Vigente = false
+AT --> SP : novo
+deactivate AT
+SP -> CTX : Apontamentos.Salvar(atual)
+SP -> CTX : Apontamentos.Adicionar(novo)
+note right : RN03: a versão anterior fica\nno arquivo, com autor e instante
+SP -> SP : AbrirChamadoSeNecessario(parada, causa)
+SP --> PG : novo
+deactivate SP
+PG --> LP : "apontamento reclassificado"
+deactivate PG
+@enduml

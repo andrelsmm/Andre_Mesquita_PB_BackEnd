@@ -1,0 +1,68 @@
+@startuml obj_c3
+!include _estilo.iuml
+title Cenário C3 (UC11) — conciliação da OP-1 no turno 06:00–14:00
+skinparam nodesep 30
+skinparam ranksep 45
+
+object "op1 : OrdemProducao" as op1 {
+  Numero = OP-1
+}
+object "p1 : PeriodoProducao" as p1 {
+  Inicio = 04/12 06:00
+  Fim = 04/12 10:00
+  QuantidadeProduzida = 400
+}
+object "p3 : PeriodoProducao" as p3 {
+  Inicio = 04/12 10:30
+  Fim = 04/12 14:00
+  QuantidadeProduzida = 400
+}
+op1 -- p1
+op1 -- p3
+
+package "① conferência 790 + 5" as F1 {
+  object "k1 : ContagemConferida" as k1 {
+    QuantidadeAprovada = 790
+    QuantidadeRefugada = 5
+    Total = 795
+  }
+  object "c1 : Conciliacao" as c1 {
+    QuantidadeAutomatica = 800
+    QuantidadeConferida = 795
+    DiferencaAbsoluta = −5
+    DiferencaRelativa = −0,0062
+    ToleranciaPercentual = 2
+    Situacao = <color:#2E7D32><b>Conciliada</b></color>
+  }
+  k1 -- c1 : confrontada em
+}
+
+package "② conferência 680 + 20, depois tratada pelo líder" as F2 {
+  object "k2 : ContagemConferida" as k2 {
+    QuantidadeAprovada = 680
+    QuantidadeRefugada = 20
+    Total = 700
+  }
+  object "c2 : Conciliacao" as c2 {
+    QuantidadeAutomatica = 800
+    QuantidadeConferida = 700
+    DiferencaAbsoluta = −100
+    DiferencaRelativa = −0,125
+    ToleranciaPercentual = 2
+    Situacao = Divergente → <color:#C00000><b>Tratada</b></color>
+    CausaDivergencia = <color:#C00000><b>sensor de contagem sujo</b></color>
+    TratadaPorUsuarioId = <color:#C00000><b>2 (líder)</b></color>
+  }
+  k2 -- c2 : confrontada em
+}
+
+op1 -- k1 : soma automática\n400 + 400 = 800
+op1 -- k2
+
+note bottom of c2
+  Recusas, sem mudança de estado:
+  • operadora trata c2 → 403 (exige LiderProducao ou Pcp);
+  • líder trata c2 de novo ou trata c1 → 422
+    "Só conciliação divergente pode ser tratada."
+end note
+@enduml

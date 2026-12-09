@@ -1,0 +1,32 @@
+@startuml est_evento
+!include _estilo.iuml
+title EventoColeta — destino na ingestão (ServicoColeta.ReceberLote)
+
+state lote <<choice>>
+state evento <<choice>>
+[*] --> lote : ReceberLote(dispositivoId, lote)
+lote --> LoteRecusado : [dispositivo desconhecido] / 404 (E1)
+lote --> LoteRecusado : [algum ValidarEvento(e) falha] / 422 (E4)
+lote --> evento : [lote válido] para cada e,\npor InstanteOrigem e Sequencia
+evento --> Descartado : [sequência já vista] / duplicados++ (RN06)
+evento --> Retido : [InstanteOrigem > agora + 5 min] / gravado (E3)
+evento --> Incorporado : [senão] / gravado;\ndisp.RegistrarRecebimento(...)
+Incorporado --> Vinculado : ReconstruirLinhaDoTempo → VincularEventos\n/ PeriodoMaquinaId = período que o contém
+Vinculado --> Vinculado : nova versão do período\n/ PeriodoMaquinaId atualizado
+
+state "Lote recusado" as LoteRecusado
+state "Descartado (não gravado)" as Descartado
+LoteRecusado --> [*]
+Descartado --> [*]
+
+note right of Retido
+  Não entra na linha do tempo nem na
+  apuração e não tem transição de saída:
+  fica para conferência.
+end note
+note bottom of Descartado
+  O valor SituacaoEvento.Duplicado existe
+  na enumeração, mas não é gravado:
+  o duplicado só é contado na resposta.
+end note
+@enduml

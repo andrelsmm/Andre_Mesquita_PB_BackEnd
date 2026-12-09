@@ -1,0 +1,58 @@
+@startuml apr_cls_dominio
+!include _slide.iuml
+hide circle
+hide empty members
+skinparam nodesep 45
+skinparam ranksep 45
+
+class Linha
+class Maquina
+class DispositivoColeta
+class EventoColeta
+abstract class PeriodoMaquina {
+  +Inicio, Fim : DateTime
+  +Versao : int
+  +/Vigente : bool
+  --
+  +NovaVersao() : PeriodoMaquina
+  +SubstituirPor(nova)
+}
+class PeriodoProducao {
+  +QuantidadeProduzida : int
+}
+class PeriodoParada {
+  +Planejada : bool
+  +Microparada : bool
+}
+class PeriodoPreparacao
+class OrdemProducao {
+  +Situacao : SituacaoOrdem
+}
+class Apontamento {
+  +Versao : int
+  +Vigente : bool
+}
+class CausaParada
+class ChamadoManutencao
+class CorrecaoRetroativa
+class ApuracaoIndicador {
+  +/EficienciaGlobal : decimal?
+  +VersaoDados : int
+}
+
+Linha "1" o-right- "1..*" Maquina : contém
+Maquina "1" -right- "0..*" DispositivoColeta : é monitorada por
+DispositivoColeta "1" -right- "0..*" EventoColeta : emite
+ApuracaoIndicador "0..*" -up-> "1" Maquina : apura
+Maquina "1" *-down- "0..*" PeriodoMaquina : registra
+EventoColeta "0..*" -down-> "0..1" PeriodoMaquina : origina
+OrdemProducao "0..1" -right- "0..*" PeriodoMaquina : atribui
+CorrecaoRetroativa "0..*" -up-> "1" PeriodoMaquina : corrige
+PeriodoMaquina "0..1" --> "0..1" PeriodoMaquina : é substituído por
+PeriodoMaquina <|-down- PeriodoProducao
+PeriodoMaquina <|-down- PeriodoParada
+PeriodoMaquina <|-down- PeriodoPreparacao
+PeriodoParada "1" *-down- "0..*" Apontamento : é classificada por
+Apontamento "0..*" -left-> "1" CausaParada : aponta
+PeriodoParada "0..1" -right- "0..1" ChamadoManutencao : dá origem a
+@enduml

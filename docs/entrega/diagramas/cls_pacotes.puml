@@ -1,0 +1,56 @@
+@startuml cls_pacotes
+!include _estilo.iuml
+title Pacotes do domínio e as 24 classes
+hide circle
+hide members
+skinparam nodesep 25
+skinparam ranksep 45
+
+package "Cadastro (7)" as Cadastro {
+  class Linha
+  class Maquina
+  class DispositivoColeta
+  class Produto
+  class TempoCiclo
+  class CausaParada
+  class Usuario
+}
+package "Calendario (2)" as Calendario {
+  class Turno
+  class ParadaProgramada
+}
+package "Operacao (8)" as Operacao {
+  class EventoColeta
+  abstract class PeriodoMaquina
+  class PeriodoProducao
+  class PeriodoParada
+  class PeriodoPreparacao
+  class OrdemProducao
+  class Apontamento
+  class CorrecaoRetroativa
+}
+package "Qualidade (3)" as Qualidade {
+  class RegistroQualidade
+  class ContagemConferida
+  class Conciliacao
+}
+package "Manutencao (2)" as Manutencao {
+  class ChamadoManutencao
+  class Intervencao
+}
+package "Analise (2)" as Analise {
+  class ApuracaoIndicador
+  class Notificacao
+}
+
+Calendario ..> Cadastro
+Operacao ..> Cadastro
+Operacao ..> Calendario
+Qualidade ..> Operacao
+Qualidade ..> Cadastro
+Manutencao ..> Operacao
+Manutencao ..> Cadastro
+Analise ..> Operacao
+Analise ..> Manutencao
+Analise ..> Calendario
+@enduml

@@ -331,6 +331,36 @@ T("UC18: histórico do equipamento mostra falhas e o intervalo entre elas", () =
     Igual(2, falhas.Count); Igual((TimeSpan?)TimeSpan.FromHours(3), falhas[0].IntervaloDesdeAnterior);
 });
 
+// ------------------------------------------------------------------ Entrega final: guardas das máquinas de estado
+T("UC08 E3: abrir ordem não liberada é recusado sem encerrar a que está em execução", () =>
+{
+    var c = new Cenario();
+    c.Ordens.Abrir(1, Operador);
+    c.Ordens.Abrir(2, Operador);                                    // OP-1 encerrada, OP-2 em execução
+    Lanca<RegraDeNegocioException>(() => c.Ordens.Abrir(1, Operador)); // guarda [Situacao == Liberada] falha
+    Igual(SituacaoOrdem.EmExecucao, c.Ctx.Ordens.Obter(2)!.Situacao);
+    Igual((DateTime?)null, c.Ctx.Ordens.Obter(2)!.Encerramento);
+});
+T("UC07: intervenção recusada não muda a situação do chamado", () =>
+{
+    var c = new Cenario();
+    var ch = c.Manutencao.AbrirChamado(1, null, "Ruído no eixo", 4, Lider);
+    Lanca<RegraDeNegocioException>(() => c.Manutencao.RegistrarAtendimento(ch.Id, Tecnico, " ", "Troca", null));
+    Igual(SituacaoChamado.Aberto, c.Ctx.Chamados.Obter(ch.Id)!.Situacao);
+});
+T("UC06 E1: notificação falha, é reenviada e, entregue, não volta a falhar", () =>
+{
+    var c = new Cenario();
+    var ch = c.Manutencao.AbrirChamado(1, null, "Ruído no eixo", 4, Lider);
+    var n = c.Ctx.Notificacoes.Single(x => x.ChamadoManutencaoId == ch.Id);
+    c.Manutencao.EntregarNotificacao(n.Id, false);
+    Igual(SituacaoNotificacao.Falha, n.Situacao);
+    c.Manutencao.EntregarNotificacao(n.Id, true);
+    Igual(SituacaoNotificacao.Entregue, n.Situacao); Igual(2, n.Tentativas);
+    Lanca<RegraDeNegocioException>(() => c.Manutencao.EntregarNotificacao(n.Id, false));
+    Igual(SituacaoNotificacao.Entregue, n.Situacao); Igual(2, n.Tentativas);
+});
+
 // ------------------------------------------------------------------ execução
 var falhas = 0;
 for (var i = 0; i < testes.Count; i++)

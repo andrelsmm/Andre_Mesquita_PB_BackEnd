@@ -1,0 +1,27 @@
+@startuml apr_seq_correcao
+!include _slide.iuml
+actor "Líder" as LD
+actor "PCP" as PCP
+control ":ServicoCorrecoes" as SC
+entity "c:CorrecaoRetroativa" as C
+entity "p:PeriodoMaquina" as P
+control ":ServicoIndicadores" as SI
+
+LD -> SC : CorrigirOrdemDoPeriodo(periodo, ordem)
+activate SC
+create C
+SC -> C : «create» Registrar(...)
+SC --> LD : c pendente (RN09)
+deactivate SC
+PCP -> SC : LiberarPeriodoEncerrado(c)
+activate SC
+SC -> P : NovaVersao()
+P --> SC : p2 (Versao + 1)
+SC -> P : SubstituirPor(p2)
+SC -> SI : ReapurarAfetadas(...)
+activate SI
+SI -> SI : Apurar(...): nova versão (RN08)
+deactivate SI
+SC --> PCP : c aplicada
+deactivate SC
+@enduml

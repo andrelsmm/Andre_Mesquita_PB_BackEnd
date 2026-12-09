@@ -1,0 +1,90 @@
+@startuml seq_uc09
+!include _estilo.iuml
+title UC09 — Corrigir atribuição retroativa
+
+actor "Líder de Produção" as LP
+actor "PCP" as PCP
+boundary ":CorrecoesModel" as PG
+control ":ServicoCorrecoes" as SC
+entity "CorrecaoRetroativa" as CR
+entity "p:PeriodoMaquina" as P
+database "ctx:IContextoDados" as CTX
+control ":IServicoIndicadores" as SI
+
+LP -> PG : POST Correcoes?handler=Ordem\n(periodoId, ordemId, justificativa)
+activate PG
+PG -> SC : CorrigirOrdemDoPeriodo(periodoId, ordemId, usuarioId, justificativa)
+activate SC
+SC -> SC : ExigirPerfil(usuarioId, LiderProducao, Pcp)
+note right : E3: outro perfil → 403
+SC -> SC : PeriodoVigente(periodoId)
+SC -> CTX : Ordens.Obter(ordemId); Maquinas.Obter(p.MaquinaId)
+SC -> SC : Validar(mesma linha; não cancelada; diferente da atual)
+note right : E1: ordem de outra linha → 422
+SC -> CR : «static» Registrar(p, "ordem", anterior, novo,\nusuarioId, justificativa, agora)
+activate CR
+note right of CR : guarda: justificativa\npreenchida, senão 422
+create entity "c:CorrecaoRetroativa" as C
+CR -> C : «create» Aplicada = false
+CR --> SC : c
+deactivate CR
+SC -> SC : Processar(c, p, u)
+activate SC #B4C7E7
+SC -> SC : EmFechamentoEncerrado(p)
+note right : p.Fim < hoje − 7 dias (RN09)
+alt encerrado e u.Perfil != Pcp  (A1)
+  SC -> CTX : Correcoes.Adicionar(c)
+  note right : fica pendente de liberação
+  SC --> PG : c (Aplicada = false)
+else senão
+  opt encerrado (quem pede é o PCP)
+    SC -> C : LiberarPorPcp(u.Id)
+  end
+  SC -> CTX : Correcoes.Adicionar(c)
+  SC -> SC : Aplicar(c)
+  activate SC #8FAADC
+  SC -> SC : PeriodoVigente(c.PeriodoMaquinaId)
+  SC -> P : NovaVersao()
+  create entity "nova:PeriodoMaquina" as NV
+  P -> NV : «create» Versao + 1
+  P --> SC : nova
+  SC -> NV : OrdemProducaoId = novo valor
+  SC -> CTX : Periodos.Adicionar(nova)
+  SC -> P : SubstituirPor(nova)
+  note right of P : guardas: Vigente;\nnova.Id != 0
+  SC -> CTX : Periodos.Salvar(p)
+  SC -> C : Aplicada = true; PeriodoResultanteId = nova.Id
+  SC -> CTX : Correcoes.Salvar(c); ReconstituirRelacoes()
+  SC -> SI : ReapurarAfetadas(maquinaId, inicio, fim)
+  activate SI
+  loop última versão de cada apuração que cruza o intervalo
+    SI -> SI : Recalcular(apuracaoId) → Apurar(...)
+    note right : RN08: nova versão,\na anterior fica no histórico
+  end
+  SI --> SC : n reapuradas
+  deactivate SI
+  deactivate SC
+  SC --> PG : c (Aplicada = true)
+end
+deactivate SC
+deactivate SC
+PG --> LP : "correção aplicada" ou "aguardando o PCP"
+deactivate PG
+
+== A1: liberação pelo PCP ==
+PCP -> PG : POST Correcoes?handler=Liberar (id)
+activate PG
+PG -> SC : LiberarPeriodoEncerrado(correcaoId, usuarioPcpId)
+activate SC
+SC -> SC : ExigirPerfil(usuarioPcpId, Pcp)
+SC -> CTX : Correcoes.Obter(correcaoId)
+SC -> C : LiberarPorPcp(usuarioPcpId)
+note right of C : guarda: !Aplicada
+SC -> CTX : Correcoes.Salvar(c)
+SC -> SC : Aplicar(c)
+ref over SC, SI : mesmos passos de Aplicar(c) acima
+SC --> PG : c (Aplicada = true)
+deactivate SC
+PG --> PCP : "correção liberada e aplicada"
+deactivate PG
+@enduml

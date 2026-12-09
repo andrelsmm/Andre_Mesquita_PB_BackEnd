@@ -43,6 +43,8 @@ public sealed class ServicoOrdens : ServicoBase, IServicoOrdens
         var ordem = Exigir(Ctx.Ordens, ordemId, "Ordem de produção");
         var linha = Exigir(Ctx.Linhas, ordem.LinhaId, "Linha");
         Validar(linha.Ativa, $"A linha {linha.Codigo} está desativada.");
+        // UC08 E3: a guarda vem antes de encerrar a anterior; senão a recusa deixaria a linha sem ordem em execução
+        Validar(ordem.Situacao == SituacaoOrdem.Liberada, $"A ordem {ordem.Numero} não está liberada (situação: {ordem.Situacao}).");
         var agora = Agora;
         var anterior = OrdemEmExecucao(ordem.LinhaId);
         if (anterior is not null && anterior.Id != ordem.Id)

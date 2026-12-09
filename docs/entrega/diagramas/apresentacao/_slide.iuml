@@ -1,0 +1,15 @@
+' Versões resumidas para a apresentação: mesma paleta da entrega, fonte maior e sem título
+' (o título fica no slide). Gerar com: java -jar plantuml.jar -tpng apresentacao/*.puml
+!include ../_estilo.iuml
+skinparam dpi 200
+skinparam defaultFontSize 15
+skinparam ArrowFontSize 14
+skinparam NoteFontSize 14
+skinparam maxMessageSize 400
+skinparam classAttributeIconSize 0
+skinparam class {
+  AttributeFontSize 14
+}
+skinparam sequence {
+  ParticipantPadding 12
+}

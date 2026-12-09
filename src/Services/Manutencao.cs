@@ -44,8 +44,9 @@ public sealed class ServicoManutencao : ServicoBase, IServicoManutencao
         var agora = Agora;
         var inicio = c.Situacao == SituacaoChamado.Aberto ? agora : Ctx.Intervencoes
             .Where(i => i.ChamadoManutencaoId == chamadoId).Select(i => i.Fim ?? i.Inicio).DefaultIfEmpty(agora).Max();
-        if (c.Situacao == SituacaoChamado.Aberto) c.IniciarAtendimento(agora);
+        // a intervenção é validada antes de o chamado mudar de situação: recusa não deixa estado pela metade
         var i = Intervencao.Registrar(c, usuarioId, diagnostico, acao, pecas, inicio, agora);
+        if (c.Situacao == SituacaoChamado.Aberto) c.IniciarAtendimento(agora);
         Ctx.Intervencoes.Adicionar(i);
         Ctx.Chamados.Salvar(c);
         return i;

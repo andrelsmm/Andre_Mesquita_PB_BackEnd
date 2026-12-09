@@ -1,0 +1,30 @@
+@startuml com_uc01
+!include _estilo.iuml
+title UC01 — Coletar eventos (diagrama de comunicação)
+skinparam nodesep 60
+skinparam ranksep 110
+
+actor "«sistema»\nDispositivo de Coleta" as DCO
+rectangle "<u>:ColetaController</u>" as API
+rectangle "<u>:ServicoColeta</u>" as SC
+rectangle "<u>ctx:IContextoDados</u>" as CTX
+rectangle "<u>disp:DispositivoColeta</u>" as DISP
+rectangle "<u>a:PeriodoMaquina</u>" as PER
+
+DCO -right- API : "1: POST /eventos(lote) →"
+API -right- SC : "1.1: ReceberLote(dispositivoId, lote) →"
+SC -down- DISP : "1.1.6 *[e novo, no prazo]:\lRegistrarRecebimento(sequencia, instante) ↓\l"
+SC -down- CTX : "1.1.1: Dispositivos.Obter(dispositivoId) ↓\l1.1.3: Eventos do dispositivo ↓\l1.1.4 *[e novo, futuro]: Eventos.Adicionar(e «Retido») ↓\l1.1.5 *[e novo, no prazo]: Eventos.Adicionar(e «Incorporado») ↓\l1.1.7: Dispositivos.Salvar(disp) ↓\l1.1.8.4.3 *[d mudou]: Periodos.Adicionar / Salvar ↓\l1.1.8.6: ReconstituirRelacoes() ↓\l"
+SC -down- PER : "1.1.8.4.1 *[a fechado e mudou]: NovaVersao() ↓\l1.1.8.4.2 *[a fechado e mudou]: SubstituirPor(nova) ↓\l"
+SC -up- SC
+note top of SC
+  <b>mensagens a si mesmo (link reflexivo)</b>
+  1.1.2 *[cada evento do lote]: ValidarEvento(e)
+  1.1.8 [incorporados > 0]: ReconstruirLinhaDoTempo(maquinaId)  «público»
+  1.1.8.1: DerivarPeriodos(maquinaId, eventos)
+  1.1.8.2: AcumularContagens(derivados, eventos)
+  1.1.8.3: MarcarMicroparadas(linha, derivados)
+  1.1.8.4: AplicarVersionamento(maquina, derivados)
+  1.1.8.5: VincularEventos(eventos, vigentes)
+end note
+@enduml

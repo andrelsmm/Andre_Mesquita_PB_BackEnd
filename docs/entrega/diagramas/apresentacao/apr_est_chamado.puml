@@ -1,0 +1,15 @@
+@startuml apr_est_chamado
+' Versão para projeção de est_chamado.puml: rótulos curtos, sem a nota e só com as recusas principais.
+!include _slide.iuml
+hide empty description
+left to right direction
+skinparam ranksep 70
+
+[*] --> Aberto : AbrirChamado ou\nAbrirChamadoSeNecessario
+Aberto --> EmAtendimento : RegistrarAtendimento\n[diagnóstico e ação preenchidos]\n/ cria a 1ª Intervencao
+EmAtendimento --> EmAtendimento : RegistrarAtendimento\n/ nova Intervencao
+EmAtendimento --> Encerrado : Encerrar\n[há intervenção]
+Aberto -[#C00000,dashed]-> Aberto : <color:#C00000>RegistrarAtendimento\n<color:#C00000>[diagnóstico vazio] / 422
+Encerrado -[#C00000,dashed]-> Encerrado : <color:#C00000>Encerrar ou\n<color:#C00000>RegistrarAtendimento / 422
+Encerrado --> [*]
+@enduml

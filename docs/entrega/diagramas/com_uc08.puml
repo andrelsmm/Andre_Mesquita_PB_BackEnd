@@ -1,0 +1,29 @@
+@startuml com_uc08
+!include _estilo.iuml
+title UC08 — Abrir e encerrar ordem (diagrama de comunicação)
+skinparam nodesep 60
+skinparam ranksep 110
+
+actor "Operador" as OP
+rectangle "<u>:OrdensModel</u>" as PG
+rectangle "<u>:ServicoOrdens</u>" as SO
+rectangle "<u>ctx:IContextoDados</u>" as CTX
+rectangle "<u>anterior:OrdemProducao</u>" as ANT
+rectangle "<u>ordem:OrdemProducao</u>" as ORD
+
+OP -right- PG : "1: POST Abrir(id) →\l2: POST Encerrar(id) →\l"
+PG -right- SO : "1.1: Abrir(ordemId, usuarioId) →\l2.1: Encerrar(ordemId, usuarioId) →\l2.2: Consolidar(ordemId) →\l"
+SO -down- CTX : "1.1.2: Ordens.Obter; Linhas.Obter ↓\l1.1.8 [anterior != null]: Ordens.Salvar(anterior) ↓\l1.1.10: Ordens.Salvar(ordem) ↓\l2.1.2: Ordens.Obter(ordemId) ↓\l2.1.5: Ordens.Salvar(ordem) ↓\l2.2.1: registros de qualidade e paradas da ordem ↓\l"
+SO -down- ANT : "1.1.6 [anterior != null]: Encerrar(agora) ↓\l1.1.7 [anterior != null]: EnviadaAoErp = true ↓\l"
+SO -down- ORD : "1.1.9: Iniciar(agora) ↓\l2.1.3: Encerrar(agora) ↓\l2.1.4: EnviadaAoErp = true ↓\l"
+SO -up- SO
+note top of SO
+  <b>mensagens a si mesmo</b>
+  1.1.1: ExigirPerfil(usuarioId, Operador, LiderProducao, Pcp)
+  1.1.3: Validar(linha.Ativa)
+  1.1.4: Validar(ordem.Situacao == Liberada)
+  1.1.5: OrdemEmExecucao(linhaId)  «público»
+  1.1.5.1: OrdemEmExecucaoNaLinha(linhaId)
+  2.1.1: ExigirPerfil(usuarioId, Operador, LiderProducao, Pcp)
+end note
+@enduml

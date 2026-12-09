@@ -1,0 +1,88 @@
+@startuml obj_c4
+!include _estilo.iuml
+title Cenário C4 (UC09 A1, RN09) — correção retroativa liberada pelo PCP
+skinparam nodesep 30
+skinparam ranksep 45
+
+package "① 04/12 15:00 — turno apurado; p1 ficou sem ordem" as F1 {
+  object "p1 : PeriodoProducao" as p1a {
+    Inicio = 04/12 06:00
+    Fim = 04/12 10:00
+    Versao = 1
+    Vigente = true
+    OrdemProducaoId = null
+    QuantidadeProduzida = 400
+  }
+  object "ap1 : ApuracaoIndicador" as ap1 {
+    VersaoDados = 1
+    TempoProgramado = 480 min
+    TempoProduzindo = 450 min
+    Disponibilidade = 0,9375
+    Desempenho = null
+    Qualidade = 1
+    EficienciaGlobal = null
+    Provisoria = true
+  }
+}
+
+package "② 14/12 15:00 — líder corrige a ordem de p1" as F2 {
+  object "corr1 : CorrecaoRetroativa" as c1a {
+    PeriodoMaquinaId = 1
+    CampoAlterado = ordem
+    ValorNovo = 1 (OP-1)
+    UsuarioId = 2 (líder)
+    LiberadaPorPcp = false
+    Aplicada = false
+    PeriodoResultanteId = null
+  }
+}
+
+package "③ 14/12 15:20 — PCP libera" as F3 {
+  object "p1 : PeriodoProducao" as p1b {
+    Versao = 1
+    Vigente = <color:#C00000><b>false</b></color>
+    SubstituidoPorId = <color:#C00000><b>5</b></color>
+    OrdemProducaoId = null
+  }
+  object "p5 : PeriodoProducao" as p5 {
+    Inicio = 04/12 06:00
+    Fim = 04/12 10:00
+    Versao = <color:#C00000><b>2</b></color>
+    Vigente = true
+    OrdemProducaoId = <color:#C00000><b>1</b></color>
+    QuantidadeProduzida = 400
+  }
+  object "corr1 : CorrecaoRetroativa" as c1b {
+    LiberadaPorPcp = <color:#C00000><b>true</b></color>
+    LiberadaPorUsuarioId = <color:#C00000><b>3 (PCP)</b></color>
+    Aplicada = <color:#C00000><b>true</b></color>
+    PeriodoResultanteId = <color:#C00000><b>5</b></color>
+  }
+  object "ap2 : ApuracaoIndicador" as ap2 {
+    VersaoDados = <color:#C00000><b>2</b></color>
+    Disponibilidade = 0,9375
+    Desempenho = <color:#C00000><b>0,8889</b></color>
+    Qualidade = 1
+    EficienciaGlobal = <color:#C00000><b>0,8333</b></color>
+    Provisoria = true
+  }
+  p1b -- p5 : substituído por
+  c1b -- p5 : resultou em
+}
+
+p1a -[hidden]down- ap1
+c1a -[hidden]right- p1a
+ap1 -[hidden]down- p1b
+
+note bottom of ap2
+  ap1 (versão 1) continua gravada: RN08.
+  A ressalva de desempenho (UC12 A3) sumiu;
+  restou "30 min de parada sem apontamento".
+end note
+note bottom of c1a
+  Recusas, sem mudança de estado:
+  • líder libera a própria correção → 403 (exige Pcp);
+  • PCP libera de novo depois de aplicada → 422
+    "A correção já foi aplicada."
+end note
+@enduml

@@ -1,0 +1,36 @@
+@startuml seq_uc03
+!include _estilo.iuml
+title UC03 — Notificar parada prolongada
+
+actor "Líder de Produção" as LP
+boundary ":ParadasModel" as PG
+control ":ServicoParadas" as SP
+database "ctx:IContextoDados" as CTX
+entity "linha:Linha" as L
+entity "p:PeriodoParada" as P
+actor "«sistema»\nServiço de Notificação" as NOT
+
+LP -> PG : POST Paradas?handler=Notificar\n(ou POST /api/paradas/notificacoes-prolongadas)
+activate PG
+PG -> SP : NotificarParadasProlongadas()
+activate SP
+SP -> CTX : paradas vigentes, abertas, não planejadas\ne ainda não notificadas
+CTX --> SP : abertas
+loop para cada parada p
+  SP -> CTX : Maquinas.Obter; Linhas.Obter
+  SP -> L : EhParadaProlongada(agora − p.Inicio)
+  L --> SP : duração > LimiteParadaProlongadaMinutos?
+  opt parada prolongada
+    SP -> P : Notificada = true
+    SP -> CTX : Periodos.Salvar(p)
+    create entity "n:Notificacao" as N
+    SP -> N : «create» Destinatario = "lideres-linha-{codigo}"
+    SP -> CTX : Notificacoes.Adicionar(n)
+  end
+end
+SP --> PG : notificações geradas
+deactivate SP
+PG --> LP : "n notificação(ões) gerada(s)"
+deactivate PG
+NOT -> NOT : entrega e devolve o resultado (ver UC06 E1)
+@enduml

@@ -1,0 +1,23 @@
+@startuml est_correcao
+!include _estilo.iuml
+title CorrecaoRetroativa — máquina de estados (RN09)
+
+state processar <<choice>>
+[*] --> processar : Registrar(periodo, campo, anterior, novo, ...)\n[justificativa preenchida] → Processar(c, p, u)
+processar --> Pendente : [EmFechamentoEncerrado(p) && u.Perfil != Pcp]\n/ Correcoes.Adicionar(c)
+processar --> Liberada : [EmFechamentoEncerrado(p) && u.Perfil == Pcp]\n/ LiberarPorPcp(u.Id)
+processar --> Aplicada : [!EmFechamentoEncerrado(p)]\n/ Aplicar(c)
+Pendente --> Liberada : LiberarPeriodoEncerrado → LiberarPorPcp(pcpId)\n[perfil == Pcp && !Aplicada]
+Liberada --> Aplicada : Aplicar(c)\n/ nova versão do período; SubstituirPor;\nPeriodoResultanteId; ReapurarAfetadas
+Pendente -[#C00000,dashed]-> Pendente : <color:#C00000>LiberarPeriodoEncerrado [perfil != Pcp]\n<color:#C00000>/ PermissaoNegadaException (403)
+Aplicada -[#C00000,dashed]-> Aplicada : <color:#C00000>LiberarPorPcp() [Aplicada] / 422
+Aplicada --> [*]
+
+note right of Pendente
+  Estados derivados dos atributos:
+  Pendente = !Aplicada
+  Liberada = LiberadaPorPcp && !Aplicada (transitório)
+  Aplicada = Aplicada
+  EmFechamentoEncerrado(p): p.Fim < hoje − 7 dias
+end note
+@enduml

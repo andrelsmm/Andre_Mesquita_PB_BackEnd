@@ -1,0 +1,86 @@
+@startuml obj_c5
+!include _estilo.iuml
+title Cenário C5 (UC04 → UC06 A2 → UC07 → UC05) — da falha ao chamado encerrado
+skinparam nodesep 30
+skinparam ranksep 45
+
+package "① 15:00 — operadora classifica a parada das 10:00 com C01" as F1 {
+  object "p2 : PeriodoParada" as p2 {
+    Inicio = 04/12 10:00
+    Fim = 04/12 10:30
+    Estado = ParadaNaoPlanejada
+  }
+  object "a1 : Apontamento" as a1 {
+    CausaParadaId = 1 (C01 Quebra de ferramenta)
+    UsuarioId = 1 (operadora)
+    Versao = 1
+    Vigente = true
+  }
+  object "ch1 : ChamadoManutencao" as ch1a {
+    Numero = CH-00001
+    Situacao = Aberto
+    AberturaAutomatica = true
+    Criticidade = 3
+    Sintoma = Quebra de ferramenta
+  }
+  object "n1 : Notificacao" as n1a {
+    Destinatario = manutencao
+    Situacao = Pendente
+    Tentativas = 0
+  }
+  p2 -- a1 : classificada por
+  p2 -- ch1a : originou
+  ch1a -- n1a : avisado por
+}
+
+package "② e ③ — entrega falha e é refeita às 15:05" as F2 {
+  object "n1 : Notificacao" as n1b {
+    Situacao = Falha → <color:#C00000><b>Entregue</b></color>
+    Tentativas = 1 → <color:#C00000><b>2</b></color>
+    EntregueEm = <color:#C00000><b>04/12 15:05</b></color>
+  }
+}
+
+package "⑤ e ⑥ — técnico intervém às 15:35 e encerra às 15:40" as F3 {
+  object "ch1 : ChamadoManutencao" as ch1b {
+    Situacao = Aberto → EmAtendimento → <color:#C00000><b>Encerrado</b></color>
+    Encerramento = <color:#C00000><b>04/12 15:40</b></color>
+    TempoAtendimento = <color:#C00000><b>40 min</b></color>
+  }
+  object "i1 : Intervencao" as i1 {
+    UsuarioId = 4 (técnico)
+    Inicio = 04/12 15:35
+    Fim = 04/12 15:35
+    Diagnostico = pastilha quebrada
+    AcaoRealizada = troca da pastilha
+  }
+  ch1b -- i1 : registra
+}
+
+package "⑦ 15:40 — líder reclassifica para C03 (UC05)" as F4 {
+  object "a1 : Apontamento" as a1b {
+    Versao = 1
+    Vigente = <color:#C00000><b>false</b></color>
+  }
+  object "a2 : Apontamento" as a2 {
+    CausaParadaId = 2 (C03 Falta de material)
+    UsuarioId = 2 (líder)
+    Versao = <color:#C00000><b>2</b></color>
+    Vigente = true
+    Observacao = faltou barra, não foi quebra
+  }
+  a1b -- a2 : nova versão
+}
+
+n1b -[hidden]right- n1a
+n1b -[hidden]down- ch1b
+a1b -[hidden]right- ch1b
+
+note bottom of F3
+  ④ 15:10 — líder tenta encerrar sem intervenção → 422
+  "Registre ao menos uma intervenção antes de encerrar".
+  Depois de encerrado, nova intervenção → 422 "já está encerrado"
+  e ch1 continua Encerrado.
+  n1: retorno de falha depois de Entregue → 422 (teste 42).
+end note
+@enduml

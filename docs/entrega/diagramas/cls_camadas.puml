@@ -1,0 +1,82 @@
+@startuml cls_camadas
+!include _estilo.iuml
+allowmixing
+title Camadas da solução — quem conhece quem
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 60
+
+package "Web (ASP.NET Core 8)" as Web {
+  class "Páginas Razor (PaginaBase)" as Paginas {
+    #UsuarioId : int
+    #Executar(comando, rota) : IActionResult
+  }
+  class "Controladores da API /api" as Api
+}
+
+package "Interfaces" as Interfaces {
+  interface "IServico* (12 contratos)" as IServicos {
+    IServicoColeta, IServicoParadas, IServicoManutencao,
+    IServicoOrdens, IServicoCorrecoes, IServicoQualidade,
+    IServicoConciliacao, IServicoIndicadores, IServicoAnalise,
+    IServicoMonitoramento, IServicoRelatorios, IServicoCadastros
+  }
+  interface IContextoDados {
+    21 repositórios: Linhas, Maquinas, Eventos,
+    Periodos, Ordens, Apontamentos, Correcoes,
+    Chamados, Notificacoes, Apuracoes etc.
+  }
+  interface "IRepositorio<T>" as IRepositorio {
+    +Obter(id : long) : T?
+    +ProximoId() : long
+    +Adicionar(e : T) : T
+    +Salvar(e : T)
+    +Historico(id : long) : IReadOnlyList<T>
+  }
+  interface IRelogio {
+    +Agora : DateTime
+  }
+}
+
+package "Services" as Services {
+  class "ServicoColeta, ServicoParadas, ServicoOrdens,\nServicoManutencao, ServicoCorrecoes ... (12)" as Servicos
+  abstract class ServicoBase {
+    #Ctx : IContextoDados
+    #Relogio : IRelogio
+    #ExigirPerfil(usuarioId, perfis) : Usuario
+    #PeriodoVigente(id : long) : PeriodoMaquina
+    #OrdemEmExecucaoNaLinha(linhaId) : OrdemProducao?
+  }
+  class "RelogioSistema / RelogioFixo" as Relogios
+}
+
+package "Repositories" as Repositories {
+  class "ContextoDadosMemoria / ContextoDadosCsv" as Contextos
+  class "RepositorioMemoria<T>" as RepoMem
+  class "RepositorioCsv<T>" as RepoCsv
+}
+
+package "Models" as Models {
+  class "24 entidades + enumerações\n+ Regra.Exigir" as Entidades
+  class "RegraDeNegocioException → 422\nPermissaoNegadaException → 403\nRecursoNaoEncontradoException → 404" as Excecoes
+}
+
+database "dados/banco/*.csv\n(só acrescenta linhas)" as Csv
+
+Paginas .down.> IServicos : usa
+Api .down.> IServicos : usa
+Servicos .up.|> IServicos
+Servicos -down-|> ServicoBase
+ServicoBase -up-> IContextoDados
+ServicoBase -up-> IRelogio
+Relogios .up.|> IRelogio
+IContextoDados -right-> IRepositorio
+Contextos .up.|> IContextoDados
+RepoMem .up.|> IRepositorio
+RepoCsv -up-|> RepoMem
+RepoCsv .down.> Csv : grava e relê
+ServicoBase .down.> Entidades : orquestra
+Entidades .down.> Excecoes : lança
+@enduml

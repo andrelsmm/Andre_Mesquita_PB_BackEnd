@@ -1,0 +1,50 @@
+@startuml apr_cls_camadas
+!include _slide.iuml
+allowmixing
+hide circle
+hide empty members
+skinparam nodesep 40
+skinparam ranksep 50
+
+package "Web" {
+  abstract class PaginaBase {
+    #Executar(comando, rota)
+  }
+  class ParadasController
+}
+package "Interfaces" {
+  interface IServicoParadas <<interface>> {
+    +Classificar(...)
+    +Reclassificar(...)
+  }
+  interface IContextoDados <<interface>> {
+    +Periodos, Apontamentos, ...
+  }
+  interface "IRepositorio<T>" as IRep <<interface>> {
+    +Adicionar(e) / Salvar(e)
+    +Historico(id)
+  }
+}
+package "Services" {
+  abstract class ServicoBase {
+    #ExigirPerfil(usuarioId, perfis)
+    #PeriodoVigente(id)
+  }
+  class ServicoParadas
+}
+package "Repositories" {
+  class ContextoDadosCsv
+  class "RepositorioCsv<T>" as RepCsv
+}
+database "dados/banco/*.csv\n(só acrescenta linhas)" as CSV
+
+PaginaBase .down.> IServicoParadas : usa
+ParadasController .down.> IServicoParadas : usa
+IContextoDados -right-> IRep
+ServicoParadas .up.|> IServicoParadas
+ServicoParadas -right-|> ServicoBase
+ServicoBase -up-> IContextoDados
+ContextoDadosCsv .up.|> IContextoDados
+RepCsv .up.|> IRep
+RepCsv .down.> CSV : grava e relê
+@enduml

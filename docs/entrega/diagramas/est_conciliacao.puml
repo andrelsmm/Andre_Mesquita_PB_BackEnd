@@ -1,0 +1,20 @@
+@startuml est_conciliacao
+!include _estilo.iuml
+title Conciliacao — máquina de estados (SituacaoConciliacao)
+
+state comparar <<choice>>
+[*] --> comparar : Conciliar → Comparar(conferida, automatica, tolerancia)\n[tolerancia >= 0]
+comparar --> Conciliada : [|DiferencaRelativa| × 100 <= tolerancia\nou automatica == 0 && conferida == 0]
+comparar --> Divergente : [senão]
+Divergente --> Tratada : Tratar(usuarioId, causa)\n[Situacao == Divergente && causa preenchida]\n/ CausaDivergencia; TratadaPorUsuarioId
+Divergente -[#C00000,dashed]-> Divergente : <color:#C00000>Tratar(usuarioId, "") [causa vazia] / 422\n<color:#C00000>Tratar por Operador / 403
+Conciliada -[#C00000,dashed]-> Conciliada : <color:#C00000>Tratar() [Situacao != Divergente] / 422
+Tratada -[#C00000,dashed]-> Tratada : <color:#C00000>Tratar() [Situacao != Divergente] / 422
+Conciliada --> [*]
+Tratada --> [*]
+
+note right of Divergente
+  Enquanto Divergente, toda apuração
+  da ordem recebe ressalva (UC12 E2).
+end note
+@enduml
